@@ -9,7 +9,8 @@ B = "Vuurtorens Fietsers Meeuwen Kasseien Lantaarns Polders Kometen Wolven Seine
 C = "Nacht Regen Zomer Haven Brief Trein Spiegel Maan Straat Horizon Kamer Rivier".split()
 D = "aan Zee|zonder Jou|in September|van Glas|om Middernacht|voor Later|zonder Einde|in de Verte|van Gisteren|op Zondag".split("|")
 ART = ["De %s %s" % (a, b) for a in A for b in B]
-VERHAAL = "Dit is een voorbeeldtekst. In het echte dashboard staat hier een kort verhaal over het nummer of de artiest, met Wikipedia als bron."
+VERHAAL = ("Dit is een voorbeeldtekst. In het echte dashboard staat hier het verhaal achter het nummer: hoe het ontstond, waar de tekst over gaat en wat de makers er later over vertelden. "
+           "De eerste zinnen staan op het scherm. De rest lees je na een tik op Lees verder. De tekst komt van Wikipedia of TheAudioDB, en de bron staat er altijd bij.")
 FEIT = "Dit is een voorbeeldtekst. In het echte dashboard staat hier een weetje over het nummer."
 ARTFEIT = "Dit is een voorbeeldtekst. In het echte dashboard staat hier een weetje over de artiest."
 
@@ -37,7 +38,7 @@ def maak(hoes=""):
                 p = max(1, min(2000, p + random.randint(-1, 1) * random.randint(0, 20 + p // 9)))
             jaren.insert(0, [j, p])
         rijen.append([nr, stand, a, t, start + (2000 - nr) * 295, hoes % nr if hoes else "", "/"])
-        extra[str(nr)] = {"jaren": jaren, "uit": uit, "verhaal": VERHAAL, "over": "nummer", "feit": FEIT, "artfeit": ARTFEIT, "v": 2}
+        extra[str(nr)] = {"jaren": jaren, "uit": uit, "verhaal": VERHAAL, "over": "nummer", "wiki": "Top 2000", "feit": FEIT, "artfeit": ARTFEIT, "v": 4}
     return {"jaar": jaar, "lijst": rijen}, {"jaar": jaar, "nrs": extra}
 
 

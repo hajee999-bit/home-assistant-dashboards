@@ -132,7 +132,7 @@ dialog::backdrop{background:rgba(4,6,11,.6)}dialog[open]{animation:blad .42s var
 .raam .knop{min-height:var(--tik,44px)}.raam .rond{width:var(--tik,44px);height:var(--tik,44px)}.raam .chip,.raam .dlg button{min-height:var(--tik,44px)}
 .raam .k{padding:16px 20px;border-radius:26px}.raam .kh{margin-bottom:8px}
 .held h1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:.08em}
-.weet .kh .knop{margin-block:-10px;padding-inline:15px;font-size:13.5px}.wb{min-height:0!important}.weet .wb p{font-size:17px;line-height:1.35}.raam .info{margin-top:10px;max-width:320px}
+.b-hn{cursor:pointer}.wf{margin-top:auto;padding-top:8px;min-height:44px}.wf .knop{padding-inline:16px 10px;gap:3px;font-size:13.5px;white-space:nowrap}.wf .bron{padding-top:0}.raam[data-v=mac] .wf .knop{min-height:36px}.weet .wb{flex:0 1 auto}.wb{min-height:0!important}.weet .wb p{font-size:17px;line-height:1.35}.raam .info{margin-top:10px;max-width:320px}
 .raam .schaal{margin:27px 20px 28px 40px}.pan .schaal{margin-inline:40px 20px}.schaal:before,.schaal:after{position:absolute;top:-4px;font-size:12.5px;line-height:18px;font-weight:700;color:var(--t2)}.schaal:before{content:'2000';right:calc(100% + 8px)}.schaal:after{content:'1';left:calc(100% + 13px)}
 .hs:empty{background:radial-gradient(circle,#090d16 0 5%,var(--goud) 5.6% 8%,var(--rood) 8.6% 24%,#15171d 25% 66%,#1b2130 67%)}.raam .cf{gap:9px 18px}.raam .cf b{font-size:25px}
 .raam .vonk{height:36px;margin-top:10px}.raam .hiernaast .hs{width:84px;height:84px}.raam .hiernaast{gap:14px}.raam .ttl{margin-top:6px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
@@ -140,6 +140,7 @@ dialog::backdrop{background:rgba(4,6,11,.6)}dialog[open]{animation:blad .42s var
 .b-graf{display:flex;flex-direction:column}.gh{flex:1 1 0;min-height:148px}.b-graf .gw{margin-top:8px!important}
 .naar{font-size:13px;font-weight:700;color:var(--t2);text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:4px}button.kh{width:100%;min-height:var(--tik,44px);margin-block:-8px 0!important}button.kh:hover .naar{color:#fff}
 .raam .strook{margin:0;padding:0}
+.lees{display:block;width:100%}.lees .meer{display:inline-flex;align-items:center;min-height:30px;font-size:13.5px;font-weight:700;color:var(--goud);margin-right:16px}.lees:hover .meer{text-decoration:underline;text-underline-offset:4px}.wkop{display:flex;align-items:center;gap:16px}.wkop .hs{width:84px;height:84px;flex:none;border-radius:16px;overflow:hidden}
 .wk{display:block;font-size:13px;font-weight:700;color:var(--goud);margin-bottom:3px}.weet .wb p.lang{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:8;overflow:hidden;font-size:15.5px;line-height:1.42;font-weight:500}.bron{display:inline-block;padding-top:6px;text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:4px}
 /* nu: mac en ipad */
 .raam[data-t=nu]:not(.los){align-content:stretch;overflow:hidden}
@@ -192,10 +193,14 @@ const uitleg = s => s === "-" ? "voor het eerst in de lijst" : s === "terug" ? "
 const ic = n => `<ha-icon icon="mdi:${n}"></ha-icon>`;
 const img = u => `<div class="hs">${https(u) ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">` : ""}</div>`;
 const decennium = j => Math.floor(j / 10) * 10, decNaam = d => "Jaren " + String(d).slice(2);
-/* hele zinnen tot ongeveer 250 tekens; het volledige verhaal staat in het paneel */
+/* hele zinnen tot ongeveer 270 tekens; het volledige verhaal staat in het paneel */
 /* deels: NPO kent niet alle jaren van dit nummer; dan geen uitspraken over hoogste, laagste of aantal keren */
 const reeks = x => { const j = x.jaren || []; if (x.deels) j.deels = true; return j; };
-const kort = t => { let u = ""; for (const z of String(t || "").split(/(?<=[.!?])\s+(?=[A-Z])/)) { if (u && u.length + z.length > 250) break; u += (u ? " " : "") + z; } return u; };
+const kort = t => { let u = ""; for (const z of String(t || "").split(/(?<=[.!?])\s+(?=[A-Z])|(?<=;)\s+/)) { if (u && u.length + z.length > 270) break; u += (u ? " " : "") + z; } return u.replace(/;$/, "."); };
+/* bron bij een verhaal: Nederlandse of Engelse Wikipedia, of TheAudioDB */
+const wikiUrl = (w, taal) => `https://${taal === "en" ? "en" : "nl"}.wikipedia.org/wiki/${encodeURIComponent(w.replace(/ /g, "_"))}`;
+const passage = t => { const w = String(t || "").split(/\s+/).slice(0, 7).join(" ").replace(/[.,;:]$/, ""); return w ? "#:~:text=" + encodeURIComponent(w).replace(/-/g, "%2D") : ""; };
+const bronTekst = x => `Bron: ${x.bron ? "TheAudioDB" : "Wikipedia"}${x.taal === "en" ? ", in het Engels" : ""}`;
 const beste = jr => jr.reduce((m, x) => x[1] < m[1] ? x : m), slechtste = jr => jr.reduce((m, x) => x[1] > m[1] ? x : m);
 
 function verloop(jr) {
@@ -215,7 +220,7 @@ function verloop(jr) {
 function grafiek(jr, zicht, W = zicht, H = 250) {
   if (jr.length < 2) return `<p class="zacht" style="margin-top:14px">Vanaf volgend jaar is hier een lijn te zien.</p>`;
   const nu = jr[jr.length - 1], b = beste(jr), L = 50, R = W - 64, T = 34, B = H - 34;
-  const a = b[1], z = slechtste(jr)[1], st = [1, 2, 5, 10, 20, 50, 100, 200, 250, 500].find(q => (z - a) / q <= 4.2) || 500;
+  const a = b[1], z = slechtste(jr)[1], st = [1, 2, 5, 10, 20, 50, 100, 200, 250, 500, 1000].find(q => (z - a) / q <= Math.max(1, Math.min(4.2, (B - T) / 21 - 1))) || 1000;
   let lo = Math.floor(a / st) * st, hi = Math.ceil(z / st) * st; if (hi === lo) hi += st;
   const X = j => L + (j - 1999) / (nu[0] - 1999) * (R - L), Y = p => T + (p - lo) / (hi - lo) * (B - T), f = v => v.toFixed(1);
   let gl = "", as = "", jt = "", lijn = "", vlak = "", gat = "", start = null;
@@ -278,12 +283,13 @@ class Top2000Card extends HTMLElement {
   }
   _klik(e) {
     const d = this._$("#d"); if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); return; }
-    const b = e.target.closest("[data-tab],[data-ga],[data-nr],[data-artiest],[data-s],[data-d],[data-weet],[data-speel],[data-dicht],[data-naar],[data-wis]"); if (!b) return;
+    const b = e.target.closest("[data-tab],[data-ga],[data-nr],[data-artiest],[data-s],[data-d],[data-weet],[data-lees],[data-speel],[data-dicht],[data-naar],[data-wis]"); if (!b) return;
     const x = b.dataset;
     if (x.tab) this._naar(x.tab);
     else if (x.ga) { history.pushState(null, "", x.ga); window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } })); }
     else if (x.nr) this._paneelNummer(+x.nr);
     else if (x.artiest) this._paneelArtiest(x.artiest);
+    else if (x.lees !== undefined) this._paneelWeet(+x.lees);
     else if (x.weet !== undefined) { this._w++; this._weetTeken(true); const k = this._$("#weet"), w = this._$("#w"); if (!w.classList.contains("los") && (w.scrollHeight > w.clientHeight + 1 || k.scrollHeight > k.clientHeight + 1)) this._passen(); }
     else if (x.speel !== undefined) this._h.callService("script", "turn_on", { entity_id: this._c.speel_script });
     else if (x.dicht !== undefined) d.close();
@@ -320,19 +326,19 @@ class Top2000Card extends HTMLElement {
   _teken() {
     const el = this.shadowRoot && this._$("#w"); if (!el) return;
     this.shadowRoot.querySelectorAll("[data-tab]").forEach(b => b.dataset.tab === this._tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-    this._x = this._huidig(); const top = "", oud = el.dataset.nr; el.dataset.t = this._tab; el.classList.remove("los"); this._pasStraks();
+    this._x = this._huidig(); const top = "", oud = el.dataset.huidig; el.dataset.t = this._tab; el.classList.remove("los"); this._pasStraks();
     if (!this._l && !this._x) { el.innerHTML = top + `<section class="k held"><h1>${this._fout ? "De lijst is nu niet te laden" : "De lijst wordt geladen"}</h1>${this._fout ? '<p class="snip">Probeer het zo nog eens.</p>' : ""}</section>`; return; }
     if (this._tab === "lijst" && this._l) return this._lijst(el, top);
     if (this._tab === "cijfers" && this._l) { el.innerHTML = top + this._cijferpagina(); return; }
     const x = this._x, live = this._live(), speel = live || !this._c.speel_script ? "" : `<button class="knop vol" data-speel>${ic("play")}Speel de Top 2000</button>`;
     if (!x) { el.dataset.t = "leeg"; el.innerHTML = top + `<section class="k held breed"><h1>De lijst van ${this._jaar}</h1><p class="snip">Zodra de Top 2000 op de radio speelt, zie je hier het nummer van dat moment.</p><div class="kn">${speel}</div></section>` + this._cijferpagina(); return; }
-    const jr = reeks(x), v = x.nr > 1 ? this._nr(x.nr - 1) : null, plek = (this._$(".rest") || {}).scrollLeft || 0; el.dataset.nr = x.nr;
+    const jr = reeks(x), v = x.nr > 1 ? this._nr(x.nr - 1) : null, plek = (this._$(".rest") || {}).scrollLeft || 0; el.dataset.huidig = x.nr;
     el.innerHTML = top + `<section class="k held ${this._nuop ? "aan" : ""}"><div class="kh"><span class="live"><span class="eq"><i></i><i></i><i></i><i></i></span>${this._nuop ? "Nu op de radio" : !(live && this._inf) && Date.now() / 1000 - x.tijd < 240 ? "Nu volgens het schema" : "Zojuist gedraaid"}</span><span class="zacht" style="color:#fff">nog ${x.nr - 1} te gaan</span></div>
         <div class="nrij"><div class="plaat"><div class="lp"></div>${img(x.hoes)}</div><div class="tw"><div class="cijfer">${x.nr}</div><div class="dlr">${delta(x.stand)}<small>${uitleg(x.stand)}</small></div></div></div>
         <h1 title="${esc(x.titel)}">${esc(x.titel)}</h1><button class="ar" data-artiest="${esc(x.artiest)}">${esc(x.artiest)}${x.uit ? "\u00a0·\u00a0" + x.uit : ""}</button>
-        ${x.verhaal ? `<p class="snip">${esc(x.verhaal)}</p>` : ""}<div class="kn">${speel}<button class="knop ${live ? "vol" : ""}" data-nr="${x.nr}">${x.verhaal ? "Lees het verhaal" : "Alles over dit nummer"}</button>${this._links(x, true)}</div></section>
+        ${x.verhaal ? `<p class="snip"${x.taal === "en" ? ' lang="en"' : ""}>${esc(x.verhaal)}</p>` : ""}<div class="kn">${speel}<button class="knop ${live ? "vol" : ""}" data-nr="${x.nr}">${x.verhaal && x.over === "nummer" ? "Lees het verhaal" : "Alles over dit nummer"}</button>${this._links(x, true)}</div></section>
       <div class="rest"><section class="k b-graf"><div class="kh"><h2>Door de jaren heen</h2>${jr.length ? `<span class="zacht">${jr.deels ? "niet alle jaren bekend" : jr.length + " keer genoteerd"}</span>` : ""}</div>${jr.length ? `<p class="zin">${verloop(jr)}</p><div class="gh"></div>` : ""}</section>
-      ${v ? `<section class="k b-hn"><div class="kh"><h2>Hierna</h2>${ic("chevron-right")}</div><button class="klik" data-nr="${v.nr}"><div class="hiernaast">${img(v.hoes)}<div class="tw"><div class="dlr" style="margin:0"><span class="mid">${v.nr}</span>${delta(v.stand)}</div><div class="ttl">${esc(v.titel)}</div><span class="zacht">${esc(v.artiest)}${v.uit ? "\u00a0·\u00a0" + v.uit : ""}</span></div></div>${vonk(reeks(v))}<span class="zacht" style="display:block;margin-top:8px">${verloop(reeks(v))}</span></button></section>` : ""}
+      ${v ? `<section class="k b-hn" data-nr="${v.nr}"><div class="kh"><h2>Hierna</h2>${ic("chevron-right")}</div><button class="klik" data-nr="${v.nr}"><div class="hiernaast">${img(v.hoes)}<div class="tw"><div class="dlr" style="margin:0"><span class="mid">${v.nr}</span>${delta(v.stand)}</div><div class="ttl">${esc(v.titel)}</div><span class="zacht">${esc(v.artiest)}${v.uit ? "\u00a0·\u00a0" + v.uit : ""}</span></div></div>${vonk(reeks(v))}<span class="zacht" style="display:block;margin-top:8px">${verloop(reeks(v))}</span></button></section>` : ""}
       ${this._cijfers(jr)}${this._l ? `<section class="k weet" id="weet"></section>${this._strook(x)}` : ""}</div>`;
     this._weetTeken(false);
     this._passen(); if (oud === String(x.nr)) this._$(".rest").scrollLeft = plek;
@@ -354,7 +360,7 @@ class Top2000Card extends HTMLElement {
     const s = this._$(".strook"), h = this._$(".st.hier"); if (s && h) { if (vorm === "tel" && !w.classList.contains("los")) s.scrollTop = h.offsetTop - s.offsetTop - 66; else s.scrollLeft = h.offsetLeft - s.offsetLeft - (vorm === "tel" ? 20 : 250); }
   }
   _links(x, rond) {
-    const l = [[x.wiki ? "https://nl.wikipedia.org/wiki/" + encodeURIComponent(x.wiki.replace(/ /g, "_")) : "", "wikipedia", "Wikipedia"], [x.npo, "radio", "NPO Radio 2"], ["https://www.youtube.com/results?search_query=" + encodeURIComponent(`${x.artiest} ${x.titel}`), "youtube", "Clip"]];
+    const l = [[x.wiki ? wikiUrl(x.wiki, x.taal) : "", "wikipedia", "Wikipedia"], [x.npo, "radio", "NPO Radio 2"], [https(x.clip) || "https://www.youtube.com/results?search_query=" + encodeURIComponent(`${x.artiest} ${x.titel}`), "youtube", "Clip"]];
     return l.filter(y => https(y[0])).map(y => `<a class="${rond ? "rond" : "knop"}" href="${esc(y[0])}" target="_blank" rel="noopener noreferrer" ${rond ? `aria-label="${y[2]}" title="${y[2]} (nieuw venster)"` : ""}>${ic(y[1])}${rond ? "" : y[2]}</a>`).join("");
   }
   _getallen(jr) {
@@ -389,17 +395,17 @@ class Top2000Card extends HTMLElement {
     if (x.stand === "terug") aandeel("terug", g => `Een van de <b>${g} nummers</b> die dit jaar terug zijn in de lijst.`, "#ffb800");
     if (!x.deels && x.uit && x.jaren && x.jaren.length && x.uit < 1999 && x.jaren[0][0] > 1999) { const s = x.uit, e = this._jaar, X = q => 8 + (q - s) / (e - s) * 284; uit.push([`Het kwam uit in ${x.uit}, maar haalde de lijst pas in <b>${x.jaren[0][0]}</b> voor het eerst.`, `<svg class="info" viewBox="0 0 300 46" aria-hidden="true"><line x1="8" x2="${X(x.jaren[0][0])}" y1="14" y2="14" stroke="rgba(255,255,255,.3)" stroke-width="3" stroke-dasharray="2 6"/><line x1="${X(x.jaren[0][0])}" x2="292" y1="14" y2="14" stroke="#e60000" stroke-width="5" stroke-linecap="round"/><circle cx="8" cy="14" r="6" fill="#fff"/><circle cx="${X(x.jaren[0][0])}" cy="14" r="8" fill="#ffb800"/><text x="2" y="40" class="as">${s}</text><text x="${X(x.jaren[0][0])}" y="40" text-anchor="${X(x.jaren[0][0]) > 270 ? "end" : "middle"}" class="as nu">${x.jaren[0][0]}</text></svg>`]); }
     /* 1 over het nummer, 2 over de artiest, daarna de lijst */
-    const bron = w => w ? `<a class="zacht bron" href="https://nl.wikipedia.org/wiki/${encodeURIComponent(w.replace(/ /g, "_"))}" target="_blank" rel="noopener noreferrer">Bron: Wikipedia</a>` : "", q = (x.jaren || []).length, eigen = x.feit || (x.over === "nummer" && kort(x.verhaal));
-    const een = x.deels && !eigen ? null : eigen ? [esc(eigen), bron(x.feitwiki || x.wiki), "Over het nummer"] : q ? [`<b>${esc(x.titel)}</b>${x.uit ? ` kwam uit in ${x.uit} en` : ""} staat dit jaar voor de ${q}e keer in de lijst.${q > 1 ? ` De beste plek was ${beste(x.jaren)[1]}, in ${beste(x.jaren)[0]}.` : ""}`, "", "Over het nummer"] : null;
-    const over = x.artfeit ? [esc(x.artfeit), bron(x.artwiki), "Over de artiest"] : x.over === "artiest" && x.verhaal ? [esc(kort(x.verhaal)), bron(x.wiki), "Over de artiest"] : null;
+    const link = (u, t) => u ? `<a class="zacht bron" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>` : "", bron = (w, t) => w ? link(wikiUrl(w) + passage(t), "Bron: Wikipedia") : "", echt = x.over === "nummer" && x.verhaal, q = (x.jaren || []).length, eigen = kort(echt ? x.verhaal : x.feit);
+    const een = x.deels && !eigen ? null : eigen ? [esc(eigen), echt ? link(https(x.bron) || wikiUrl(x.wiki, x.taal) + passage(x.verhaal), bronTekst(x)) : bron(x.feitwiki, x.feit), echt ? "Het verhaal achter het nummer" : "Over het nummer", echt ? x.verhaal : x.feit] : q ? [`<b>${esc(x.titel)}</b>${x.uit ? ` kwam uit in ${x.uit} en` : ""} staat dit jaar voor de ${q}e keer in de lijst.${q > 1 ? ` De beste plek was ${beste(x.jaren)[1]}, in ${beste(x.jaren)[0]}.` : ""}`, "", "Over het nummer"] : null;
+    const over = x.artfeit ? [esc(kort(x.artfeit)), bron(x.artwiki, x.artfeit), "Over de artiest", x.artfeit] : x.over === "artiest" && x.verhaal ? [esc(kort(x.verhaal)), bron(x.wiki, x.verhaal), "Over de artiest", x.verhaal] : null;
     return [een, over, ...uit].filter(Boolean);
   }
   _weetTeken(beweeg) {
     const el = this._$("#weet"), x = this._x; if (!el || !x || !this._l) return;
     const w = this._weetjes(x); if (!w.length) { el.remove(); return; }
     const i = this._w % w.length;
-    if (!beweeg) el.innerHTML = `<div class="kh"><h2>Leuk om te weten</h2><span class="zacht" id="wt"></span>${w.length > 1 ? `<button class="knop" data-weet>Volgend weetje</button>` : ""}</div><div class="wb" id="wb" aria-live="polite"></div>`;
-    const b = this._$("#wb"); b.innerHTML = `<div class="wt">${w[i][2] ? `<span class="wk">${w[i][2]}</span>` : ""}<p class="${w[i][2] && w[i][0].length > 110 ? "lang" : ""}">${w[i][0]}</p>${w[i][2] ? w[i][1] : ""}</div>${w[i][2] ? "" : `<div class="wi">${w[i][1]}</div>`}`; this._$("#wt").textContent = `${i + 1} van ${w.length}`;
+    if (!beweeg) el.innerHTML = `<div class="kh"><h2>Leuk om te weten</h2><span class="zacht" id="wt"></span></div><div class="wb" id="wb" aria-live="polite"></div><div class="wf"><span id="wbr"></span>${w.length > 1 ? `<button class="knop" data-weet>Volgend weetje${ic("chevron-right")}</button>` : ""}</div>`;
+    const b = this._$("#wb"); b.innerHTML = `<div class="wt">${w[i][2] ? `<span class="wk">${w[i][2]}</span>` : ""}${w[i][3] ? `<button class="lees" data-lees="${i}"><p class="${w[i][0].length > 110 ? "lang" : ""}">${w[i][0]}</p><span class="meer">${w[i][3].length > w[i][0].length + 20 ? "Lees verder" : "Open dit weetje"}</span></button>` : `<p>${w[i][0]}</p>`}</div>${w[i][2] ? "" : `<div class="wi">${w[i][1]}</div>`}`; this._$("#wbr").innerHTML = w[i][2] ? w[i][1] : ""; this._$("#wt").textContent = `${i + 1} van ${w.length}`;
     if (beweeg) { b.classList.remove("in"); void b.offsetWidth; b.classList.add("in"); }
   }
 
@@ -447,8 +453,13 @@ class Top2000Card extends HTMLElement {
     const x = this._nr(n); if (!x.nr) return; const jr = reeks(x), b = Math.min(480, this.clientWidth) - 52;
     this._open(`<div class="nrij"><div class="plaat" style="width:120px;margin-right:32px"><div class="lp"></div>${img(x.hoes)}</div><div class="tw"><div class="cijfer">${x.nr}</div></div></div><div class="dlr" style="margin-top:18px">${delta(x.stand, "groot")}<small>${uitleg(x.stand)}</small></div>
       <h1>${esc(x.titel)}</h1><button class="ar" data-artiest="${esc(x.artiest)}">${esc(x.artiest)}${x.uit ? "\u00a0·\u00a0" + x.uit : ""}</button>
-      ${x.verhaal ? `<h2>${x.over === "artiest" ? "Over de artiest" : "Het verhaal"}</h2><p class="tekst">${esc(x.verhaal)}</p><p class="zacht" style="margin-top:6px">Bron: Wikipedia</p>` : ""}<div class="kn">${this._links(x, false)}</div>
+      ${x.verhaal ? `<h2>${x.over === "artiest" ? "Over de artiest" : "Het verhaal"}</h2><p class="tekst"${x.taal === "en" ? ' lang="en"' : ""}>${esc(x.verhaal)}</p><p class="zacht" style="margin-top:6px">${bronTekst(x)}</p>` : ""}${x.feit ? `<h2>${x.over === "nummer" ? "Ook over dit nummer" : "Over het nummer"}</h2><p class="tekst">${esc(x.feit)}</p><p class="zacht" style="margin-top:6px">Bron: Wikipedia</p>` : ""}<div class="kn">${this._links(x, false)}</div>
       ${jr.length ? `<h2>Door de jaren heen</h2><p class="zin" style="font-size:19px">${verloop(jr)}</p>${grafiek(jr, b, b, 230)}` : ""}${jr.length > 1 && !jr.deels ? `<h2>In cijfers</h2>${this._getallen(jr)}` : ""}`);
+  }
+  _paneelWeet(i) {
+    const x = this._x, w = this._weetjes(x)[i]; if (!w || !w[3]) return;
+    this._open(`<div class="wkop">${img(x.hoes)}<div class="tw"><span class="wk">${w[2]}</span><h1 style="margin:0;font-size:25px;padding-right:44px">${esc(w[2] === "Over de artiest" ? x.artiest : x.titel)}</h1></div></div>
+      <p class="tekst"${x.taal === "en" && w[3] === x.verhaal ? ' lang="en"' : ""} style="margin-top:20px">${esc(w[3])}</p>${w[1]}<div class="kn" style="margin-top:22px"><button class="knop vol" data-nr="${x.nr}">Alles over dit nummer</button></div>`);
   }
   _paneelArtiest(a) {
     const f = this._familie(a), h = hoofd(a); if (!f.length) return; const s = f.filter(y => sprong(y.stand) > 0).length, d = f.filter(y => sprong(y.stand) < 0).length;
