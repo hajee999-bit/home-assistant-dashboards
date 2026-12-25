@@ -69,7 +69,7 @@ h1{font-size:clamp(26px,6.4cqw,40px);line-height:1.05;font-weight:800;letter-spa
 .vonk{display:block;width:100%;height:46px;margin-top:14px}.vonk path{fill:none;stroke:var(--goud);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .tw{min-width:0;flex:1}.af{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* cijfers */
-.schaal{position:relative;height:10px;border-radius:9px;background:rgba(255,255,255,.1);margin:34px 6px 32px}.schaal .van{position:absolute;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,var(--op),var(--goud) 45%,var(--rood))}
+.schaal{position:relative;height:10px;border-radius:9px;background:rgba(255,255,255,.1);margin:34px 6px 32px}.schaal .van{position:absolute;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,var(--rood),var(--goud) 55%,var(--op))}
 .schaal b,.schaal em{position:absolute;transform:translateX(-50%);font-style:normal;white-space:nowrap}.schaal b{top:-25px;font-size:14px;font-weight:800}.schaal em{top:17px;font-size:12px;color:var(--t2);font-weight:600}.schaal u{position:absolute;top:-5px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--goud);box-shadow:0 0 0 4px #141927}
 .cf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}.cf b{display:block;font-size:27px;font-weight:800;letter-spacing:-.035em;line-height:1.05}.cf span{font-size:13px;color:var(--t2);font-weight:500}
 /* weetje */
@@ -123,6 +123,60 @@ dialog::backdrop{background:rgba(4,6,11,.6)}dialog[open]{animation:blad .42s var
   .held .plaat{grid-row:2/5;align-self:center;width:clamp(150px,9.5cqw,196px);margin-right:64px}.held .tw{display:flex;align-items:center;gap:20px;grid-column:2}.held .dlr{min-width:0;margin:0;flex-direction:column;align-items:flex-start;gap:6px}.held h1,.held .ar{grid-column:2;justify-self:start;margin-top:6px}.held .snip{margin-top:8px;max-width:78ch}.held .kn{margin-top:10px}
   .cijfer{font-size:clamp(88px,6.2cqw,128px)}
 }
+/* ==== alles op een scherm: data-t = pagina, data-v = mac, ipad of tel, .los = past echt niet en mag schuiven ==== */
+:host{min-height:0;overflow:hidden}
+.app{position:relative;height:100%;overflow:hidden;transform-origin:0 0}.schil{height:100%}
+.raam{height:100%;grid-auto-rows:max-content;align-content:start;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;gap:12px;padding:12px 14px calc(82px + env(safe-area-inset-bottom,0px))}
+.rest{display:contents}
+.nav{position:absolute;left:0;right:0;bottom:0;padding:0 10px calc(12px + env(safe-area-inset-bottom,0px))}.nav .thuis{display:flex}.nav button{min-width:78px}
+.raam .knop{min-height:var(--tik,44px)}.raam .rond{width:var(--tik,44px);height:var(--tik,44px)}.raam .chip,.raam .dlg button{min-height:var(--tik,44px)}
+.raam .k{padding:16px 20px;border-radius:26px}.raam .kh{margin-bottom:8px}
+.held h1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:.08em}
+.weet .kh .knop{margin-block:-10px;padding-inline:15px;font-size:13.5px}.wb{min-height:0!important}.weet .wb p{font-size:17px;line-height:1.35}.raam .info{margin-top:10px;max-width:320px}
+.raam .schaal{margin:27px 20px 28px 40px}.pan .schaal{margin-inline:40px 20px}.schaal:before,.schaal:after{position:absolute;top:-4px;font-size:12.5px;line-height:18px;font-weight:700;color:var(--t2)}.schaal:before{content:'2000';right:calc(100% + 8px)}.schaal:after{content:'1';left:calc(100% + 13px)}
+.hs:empty{background:radial-gradient(circle,#090d16 0 5%,var(--goud) 5.6% 8%,var(--rood) 8.6% 24%,#15171d 25% 66%,#1b2130 67%)}.raam .cf{gap:9px 18px}.raam .cf b{font-size:25px}
+.raam .vonk{height:36px;margin-top:10px}.raam .hiernaast .hs{width:84px;height:84px}.raam .hiernaast{gap:14px}.raam .ttl{margin-top:6px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.stappen{display:flex;gap:8px;margin-top:10px}.stappen>span{flex:1 1 0;min-width:0;max-width:110px;border-radius:12px;background:rgba(255,255,255,.07);padding:5px 9px 6px}.stappen small{display:block;font-size:11.5px;font-weight:600;color:var(--t2)}.stappen .dl{font-size:12px;margin-left:5px}.stappen b{font-size:16px;font-weight:800;letter-spacing:-.02em}.stappen .nu{background:rgba(255,184,0,.16)}.stappen .nu b{color:var(--goud)}
+.b-graf{display:flex;flex-direction:column}.gh{flex:1 1 0;min-height:148px}.b-graf .gw{margin-top:8px!important}
+.naar{font-size:13px;font-weight:700;color:var(--t2);text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:4px}button.kh{width:100%;min-height:var(--tik,44px);margin-block:-8px 0!important}button.kh:hover .naar{color:#fff}
+.raam .strook{margin:0;padding:0}
+.wk{display:block;font-size:13px;font-weight:700;color:var(--goud);margin-bottom:3px}.weet .wb p.lang{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:8;overflow:hidden;font-size:15.5px;line-height:1.42;font-weight:500}.bron{display:inline-block;padding-top:6px;text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:4px}
+/* nu: mac en ipad */
+.raam[data-t=nu]:not(.los){align-content:stretch;overflow:hidden}
+.raam[data-t=nu][data-v=mac]{grid-template-rows:minmax(min-content,1.35fr) minmax(min-content,1fr) max-content}
+.raam[data-t=nu][data-v=ipad]{grid-template-rows:max-content minmax(min-content,1fr) max-content max-content max-content}
+.raam:not([data-v=tel]) .held{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:space-between;row-gap:2px}
+.raam:not([data-v=tel]) .held .nrij{display:contents}.raam:not([data-v=tel]) .held>.kh,.raam:not([data-v=tel]) .held>.snip,.raam:not([data-v=tel]) .held>.kn{grid-column:1/-1}
+.raam:not([data-v=tel]) .held .plaat{grid-row:2/5;align-self:center;width:clamp(112px,10.2cqw,196px);margin-right:clamp(44px,4cqw,72px)}
+.raam:not([data-v=tel]) .held .tw{grid-column:2;display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}.raam:not([data-v=tel]) .held .dlr{margin:0;min-width:0;flex-direction:column;align-items:flex-start;gap:4px}
+.raam:not([data-v=tel]) .held .dl{font-size:17px;padding:4px 11px}.raam:not([data-v=tel]) .held h1,.raam:not([data-v=tel]) .held .ar{grid-column:2;margin-top:4px}.raam:not([data-v=tel]) .held .ar{margin-top:0;padding:6px 0;font-size:16px}
+.raam:not([data-v=tel]) .held .snip{margin-top:4px;max-width:78ch}.raam:not([data-v=tel]) .held .kn{margin-top:8px}
+.raam[data-v=mac] .cijfer{font-size:clamp(50px,4.6cqw,120px)}.raam[data-v=ipad] .held .plaat{width:170px;margin-right:66px}.raam[data-v=ipad] .cijfer{font-size:92px}.raam[data-v=ipad] h1{font-size:34px}
+.raam[data-v=ipad] .held .ar{padding:11px 0}
+.raam[data-v=ipad] .wb{display:flex;align-items:center;gap:26px}.raam[data-v=ipad] .wt,.raam[data-v=ipad] .wi{flex:1 1 0;min-width:0}.raam[data-v=ipad] .info{margin-top:0}
+.raam:not([data-v=tel]) .strk{display:flex;align-items:center;gap:18px;padding-block:10px}.raam:not([data-v=tel]) .strk .kh{width:auto;flex:none;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;margin:0!important}.raam:not([data-v=tel]) .strk .naar{margin:0}.raam:not([data-v=tel]) .strook{flex:1;min-width:0;border-radius:18px}
+/* nu: iphone, het nummer vast en de rest als kaarten naast elkaar */
+.raam[data-v=tel] .k{padding:15px 17px}.raam[data-v=tel] .nrij{gap:14px}.raam[data-v=tel] .plaat{width:112px;margin-right:32px}.raam[data-v=tel] .held .cijfer{font-size:min(17cqw,72px)}.raam[data-v=tel] .held h1{font-size:25px;margin-top:12px}.raam[data-v=tel] .held .ar{padding:8px 0;font-size:16px}.raam[data-v=tel] .held .dl{font-size:17px;padding:4px 11px}.raam[data-v=tel] .held .dlr{margin-top:9px;gap:5px 9px}.raam[data-v=tel] .held .kn{margin-top:9px}.raam[data-v=tel] .zin{font-size:18px}
+.raam[data-t=nu][data-v=tel]:not(.los){display:flex;flex-direction:column}.raam[data-v=tel]:not(.los)>.held{flex:none}
+.raam[data-v=tel]:not(.los)>.rest{flex:1 1 0;min-height:0;display:flex;gap:10px;margin:0 -14px;padding:0 14px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}.rest::-webkit-scrollbar{display:none}
+.raam[data-v=tel]:not(.los)>.rest>.k{flex:0 0 calc(100% - 20px);scroll-snap-align:center;overflow:hidden}.raam[data-v=tel]:not(.los) .gh{min-height:140px}
+.raam[data-v=tel]:not(.los) .strk{display:flex;flex-direction:column}.raam[data-v=tel]:not(.los) .strook{flex:1;min-height:0;flex-direction:column;overflow:hidden auto;border-radius:18px;gap:6px;scroll-snap-type:none}.raam[data-v=tel]:not(.los) .st{flex:none;padding:7px 9px}
+.raam.los .gh{flex:none;min-height:287px}
+/* lijst: zoeken en filters blijven staan */
+.raam[data-t=lijst]{grid-template-rows:minmax(0,1fr);overflow:hidden}.raam[data-t=lijst] .k{display:flex;flex-direction:column;padding-bottom:0}
+.raam[data-t=lijst] .chips{flex:none;margin:8px -20px 0;padding:2px 20px 6px}.schuif{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;margin:0 -10px;padding-bottom:14px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+/* cijfers */
+.raam[data-t=cijfers]:not([data-v=tel]):not(.los){align-content:stretch;overflow:hidden}
+.raam[data-t=cijfers][data-v=mac]{grid-template-rows:minmax(min-content,1fr) minmax(min-content,1fr)}.raam[data-t=cijfers][data-v=ipad]{grid-template-rows:minmax(min-content,1fr) auto auto}
+.raam[data-t=cijfers]:not([data-v=tel]) .k{display:flex;flex-direction:column}.raam[data-t=cijfers]:not([data-v=tel]) .balk{flex:1 0 auto;min-height:32px}.raam[data-t=cijfers][data-v=ipad] .balk{min-height:40px}
+.raam[data-t=cijfers]:not([data-v=tel]) .rijen{flex:1;align-content:space-around;grid-template-columns:minmax(0,1fr);gap:0}.raam[data-t=cijfers]:not([data-v=tel]) .rij{content-visibility:visible;min-height:52px;padding-block:4px}.raam[data-t=cijfers]:not([data-v=tel]) .rij .hs{width:44px;height:44px}
+.raam[data-t=cijfers] .dlg button{min-height:36px}
+.raam[data-t=cijfers][data-v=ipad] .breed-ipad{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:36px}.raam[data-t=cijfers][data-v=ipad] .breed-ipad .kh{grid-column:1/-1}
+/* mac: zijbalk */
+@container (min-width:1080px){
+  .schil{grid-template-rows:minmax(0,1fr);align-items:stretch}.nav{position:static;height:auto;padding:12px 0 0 14px}.nav button{min-width:0}
+  .raam{padding:12px 16px 12px}
+}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 `;
 const esc = x => String(x ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -138,10 +192,15 @@ const uitleg = s => s === "-" ? "voor het eerst in de lijst" : s === "terug" ? "
 const ic = n => `<ha-icon icon="mdi:${n}"></ha-icon>`;
 const img = u => `<div class="hs">${https(u) ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">` : ""}</div>`;
 const decennium = j => Math.floor(j / 10) * 10, decNaam = d => "Jaren " + String(d).slice(2);
+/* hele zinnen tot ongeveer 250 tekens; het volledige verhaal staat in het paneel */
+/* deels: NPO kent niet alle jaren van dit nummer; dan geen uitspraken over hoogste, laagste of aantal keren */
+const reeks = x => { const j = x.jaren || []; if (x.deels) j.deels = true; return j; };
+const kort = t => { let u = ""; for (const z of String(t || "").split(/(?<=[.!?])\s+(?=[A-Z])/)) { if (u && u.length + z.length > 250) break; u += (u ? " " : "") + z; } return u; };
 const beste = jr => jr.reduce((m, x) => x[1] < m[1] ? x : m), slechtste = jr => jr.reduce((m, x) => x[1] > m[1] ? x : m);
 
 function verloop(jr) {
   const nu = jr[jr.length - 1], oud = jr.slice(0, -1); if (!nu) return "";
+  if (jr.deels) return oud.length ? `In ${oud[oud.length - 1][0]} stond het op ${oud[oud.length - 1][1]}.` : "Stond eerder al in de lijst.";
   if (!oud.length) return "Een debuut: voor het eerst in de lijst.";
   const b = beste(jr), l = oud[oud.length - 1]; let zak = 0, klim = 0;
   for (let i = jr.length - 1; i > 0 && jr[i - 1][0] === jr[i][0] - 1 && jr[i][1] > jr[i - 1][1]; i--) zak++;
@@ -172,7 +231,7 @@ function grafiek(jr, zicht, W = zicht, H = 250) {
     ${W > zicht ? `<svg class="vasteas" width="${L}" height="${H}" viewBox="0 0 ${L} ${H}"><defs><linearGradient id="va"><stop offset=".7" stop-color="#1a1420"/><stop offset="1" stop-color="#1a1420" stop-opacity="0"/></linearGradient></defs><rect width="${L}" height="${H}" fill="url(#va)"/>${as}</svg>` : ""}<div class="tip" role="status"></div></div>
     <div class="leg">${b !== nu ? `<span><i style="background:var(--op)"></i>hoogste plek</span>` : ""}<span><i style="background:var(--goud)"></i>dit jaar</span>${gat ? "<span>┄ niet in de lijst</span>" : ""}</div>`;
 }
-const vonk = jr => { if (jr.length < 2) return ""; const a = beste(jr)[1], z = slechtste(jr)[1], e = jr[jr.length - 1][0], P = x => `${((x[0] - 1999) / (e - 1999) * 300).toFixed(1)} ${(4 + (x[1] - a) / Math.max(1, z - a) * 38).toFixed(1)}`; return `<svg class="vonk" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"><path d="${jr.map((x, i) => (i && jr[i - 1][0] === x[0] - 1 ? "L" : "M") + P(x)).join(" ")}"/></svg>`; };
+const vonk = jr => { if (jr.length < 2) return ""; if (jr.length < 7) return `<span class="stappen">${jr.map((x, i) => `<span class="${i === jr.length - 1 ? "nu" : ""}"><small>${x[0]}</small><b>${x[1]}</b>${i && jr[i - 1][1] !== x[1] ? `<i class="dl ${x[1] < jr[i - 1][1] ? "op" : "neer"}">${PIJL[x[1] < jr[i - 1][1] ? "op" : "neer"]}</i>` : ""}</span>`).join("")}</span>`; const e0 = jr[0][0]; const a = beste(jr)[1], z = slechtste(jr)[1], e = jr[jr.length - 1][0], P = x => `${((x[0] - e0) / (e - e0) * 300).toFixed(1)} ${(4 + (x[1] - a) / Math.max(1, z - a) * 38).toFixed(1)}`; return `<svg class="vonk" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"><path d="${jr.map((x, i) => (i && jr[i - 1][0] === x[0] - 1 ? "L" : "M") + P(x)).join(" ")}"/></svg>`; };
 
 class Top2000Card extends HTMLElement {
   setConfig(c) { this._c = c || {}; this._tab = "nu"; this._f = { q: "", s: "", d: 0 }; this._w = 0; }
@@ -188,9 +247,10 @@ class Top2000Card extends HTMLElement {
   }
   connectedCallback() {
     this._t = setInterval(() => { if (!this._nuop && this._tab === "nu") this._teken(); }, 60000);
-    this._ro = new ResizeObserver(() => { const b = Math.round(this.clientWidth / 24); if (b !== this._br) { this._br = b; if (this._tab !== "lijst") this._teken(); } }); this._ro.observe(this);
+    this._ro = new ResizeObserver(() => { const b = this.clientWidth; if (b !== this._br) { this._br = b; if (this.shadowRoot) this._passen(); } }); this._ro.observe(this);
+    this._rs = () => { clearTimeout(this._rt); this._rt = setTimeout(() => this.shadowRoot && this._passen(), 90); }; window.addEventListener("resize", this._rs);
   }
-  disconnectedCallback() { clearInterval(this._t); if (this._ro) this._ro.disconnect(); if (this._io) this._io.disconnect(); }
+  disconnectedCallback() { clearInterval(this._t); window.removeEventListener("resize", this._rs); if (this._ro) this._ro.disconnect(); if (this._io) this._io.disconnect(); }
   _live() { return (this._h.states[SPEELT] || {}).state === "on"; }
   _$(q) { return this.shadowRoot.querySelector(q); }
   _bouw() {
@@ -213,8 +273,8 @@ class Top2000Card extends HTMLElement {
     g.querySelectorAll(".kies").forEach(c => c.classList.remove("kies")); const c = g.querySelector(`[data-jaar="${j}"]`); if (c) c.classList.add("kies");
     l.setAttribute("x1", x); l.setAttribute("x2", x); l.style.opacity = 1;
     t.textContent = p ? `${j}: plek ${p[1]}${v ? ` (${v[1] - p[1] > 0 ? "+" : v[1] === p[1] ? "" : "−"}${v[1] === p[1] ? "gelijk" : Math.abs(v[1] - p[1])})` : ""}` : `${j}: niet in de lijst`;
-    const wr = w.getBoundingClientRect(), px = r.left - wr.left + x / W * r.width, py = y / W * r.width; t.style.opacity = 1;
-    t.style.transform = `translate(${Math.max(0, Math.min(wr.width - t.offsetWidth, px - t.offsetWidth / 2))}px,${py > 62 ? py - 50 : py + 20}px)`;
+    const wr = w.getBoundingClientRect(), z = g.closest(".app") ? this._z || 1 : 1, px = (r.left - wr.left + x / W * r.width) / z, py = y / W * r.width / z; t.style.opacity = 1;
+    t.style.transform = `translate(${Math.max(0, Math.min(wr.width / z - t.offsetWidth, px - t.offsetWidth / 2))}px,${py > 62 ? py - 50 : py + 20}px)`;
   }
   _klik(e) {
     const d = this._$("#d"); if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); return; }
@@ -224,7 +284,7 @@ class Top2000Card extends HTMLElement {
     else if (x.ga) { history.pushState(null, "", x.ga); window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } })); }
     else if (x.nr) this._paneelNummer(+x.nr);
     else if (x.artiest) this._paneelArtiest(x.artiest);
-    else if (x.weet !== undefined) { this._w++; this._weetTeken(true); }
+    else if (x.weet !== undefined) { this._w++; this._weetTeken(true); const k = this._$("#weet"), w = this._$("#w"); if (!w.classList.contains("los") && (w.scrollHeight > w.clientHeight + 1 || k.scrollHeight > k.clientHeight + 1)) this._passen(); }
     else if (x.speel !== undefined) this._h.callService("script", "turn_on", { entity_id: this._c.speel_script });
     else if (x.dicht !== undefined) d.close();
     else if (x.wis !== undefined) { this._f = { q: "", s: "", d: 0 }; this._naar("lijst"); }
@@ -236,7 +296,7 @@ class Top2000Card extends HTMLElement {
   }
   _naar(t) { const w = this._tab !== t; this._tab = t; this._teken(); if (w) { const m = this._$("#w"); m.classList.remove("wissel"); void m.offsetWidth; m.classList.add("wissel"); setTimeout(() => m.classList.remove("wissel"), 400); window.scrollTo({ top: 0 }); } }
   async _laad() {
-    try { const r = await fetch("/local/top2000/lijst.json?t=" + Math.floor(Date.now() / 18e5)); if (!r.ok) throw 0; const d = await r.json(); this._l = d.lijst; this._jaar = d.jaar; this._l.forEach(y => { y._z = plat(y.titel + " " + y.artiest); }); }
+    try { const r = await fetch("/local/top2000/lijst.json?t=" + Math.floor(Date.now() / 3e5)); if (!r.ok) throw 0; const d = await r.json(); this._l = d.lijst; this._jaar = d.jaar; this._l.forEach(y => { y._z = plat(y.titel + " " + y.artiest); }); }
     catch (e) { this._fout = true; }
     if (!this._inf && this._live()) await this._laatste();
     this._teken();
@@ -260,24 +320,38 @@ class Top2000Card extends HTMLElement {
   _teken() {
     const el = this.shadowRoot && this._$("#w"); if (!el) return;
     this.shadowRoot.querySelectorAll("[data-tab]").forEach(b => b.dataset.tab === this._tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-    this._x = this._huidig(); const top = `<header class="top breed"><button class="rond" data-ga="${esc(this._c.terug || "/lovelace")}" aria-label="Terug">${ic("chevron-left")}</button><span class="merk">Top <b>2000</b></span></header>`;
+    this._x = this._huidig(); const top = "", oud = el.dataset.nr; el.dataset.t = this._tab; el.classList.remove("los"); this._pasStraks();
     if (!this._l && !this._x) { el.innerHTML = top + `<section class="k held"><h1>${this._fout ? "De lijst is nu niet te laden" : "De lijst wordt geladen"}</h1>${this._fout ? '<p class="snip">Probeer het zo nog eens.</p>' : ""}</section>`; return; }
     if (this._tab === "lijst" && this._l) return this._lijst(el, top);
     if (this._tab === "cijfers" && this._l) { el.innerHTML = top + this._cijferpagina(); return; }
     const x = this._x, live = this._live(), speel = live || !this._c.speel_script ? "" : `<button class="knop vol" data-speel>${ic("play")}Speel de Top 2000</button>`;
-    if (!x) { el.innerHTML = top + `<section class="k held breed"><h1>De lijst van ${this._jaar}</h1><p class="snip">Zodra de Top 2000 op de radio speelt, zie je hier het nummer van dat moment.</p><div class="kn">${speel}</div></section>` + this._cijferpagina(); return; }
-    const jr = x.jaren || [], v = x.nr > 1 ? this._nr(x.nr - 1) : null, br = this.clientWidth || 1000, mac = br >= 1080, tel = br < 700;
-    const zicht = Math.round(mac ? Math.max(480, ((Math.min(br, 2300) - 132) * 7 / 12 - 60) * .8) : br - (tel ? 72 : 90));
+    if (!x) { el.dataset.t = "leeg"; el.innerHTML = top + `<section class="k held breed"><h1>De lijst van ${this._jaar}</h1><p class="snip">Zodra de Top 2000 op de radio speelt, zie je hier het nummer van dat moment.</p><div class="kn">${speel}</div></section>` + this._cijferpagina(); return; }
+    const jr = reeks(x), v = x.nr > 1 ? this._nr(x.nr - 1) : null, plek = (this._$(".rest") || {}).scrollLeft || 0; el.dataset.nr = x.nr;
     el.innerHTML = top + `<section class="k held ${this._nuop ? "aan" : ""}"><div class="kh"><span class="live"><span class="eq"><i></i><i></i><i></i><i></i></span>${this._nuop ? "Nu op de radio" : !(live && this._inf) && Date.now() / 1000 - x.tijd < 240 ? "Nu volgens het schema" : "Zojuist gedraaid"}</span><span class="zacht" style="color:#fff">nog ${x.nr - 1} te gaan</span></div>
         <div class="nrij"><div class="plaat"><div class="lp"></div>${img(x.hoes)}</div><div class="tw"><div class="cijfer">${x.nr}</div><div class="dlr">${delta(x.stand)}<small>${uitleg(x.stand)}</small></div></div></div>
-        <h1>${esc(x.titel)}</h1><button class="ar" data-artiest="${esc(x.artiest)}">${esc(x.artiest)}${x.uit ? "\u00a0·\u00a0" + x.uit : ""}</button>
+        <h1 title="${esc(x.titel)}">${esc(x.titel)}</h1><button class="ar" data-artiest="${esc(x.artiest)}">${esc(x.artiest)}${x.uit ? "\u00a0·\u00a0" + x.uit : ""}</button>
         ${x.verhaal ? `<p class="snip">${esc(x.verhaal)}</p>` : ""}<div class="kn">${speel}<button class="knop ${live ? "vol" : ""}" data-nr="${x.nr}">${x.verhaal ? "Lees het verhaal" : "Alles over dit nummer"}</button>${this._links(x, true)}</div></section>
-      <section class="k b-graf"><div class="kh"><h2>Door de jaren heen</h2>${jr.length ? `<span class="zacht">${jr.length} keer genoteerd</span>` : ""}</div>${jr.length ? `<p class="zin">${verloop(jr)}</p>${grafiek(jr, zicht, tel ? Math.max(zicht, 620) : zicht, mac ? Math.round(br >= 1800 ? zicht * .285 : Math.max(220, zicht * .39)) : 260)}` : ""}</section>
-      ${v ? `<section class="k b-hn"><div class="kh"><h2>Hierna</h2>${ic("chevron-right")}</div><button class="klik" data-nr="${v.nr}"><div class="hiernaast">${img(v.hoes)}<div class="tw"><div class="dlr" style="margin:0"><span class="mid">${v.nr}</span>${delta(v.stand)}</div><div class="ttl">${esc(v.titel)}</div><span class="zacht">${esc(v.artiest)}${v.uit ? "\u00a0·\u00a0" + v.uit : ""}</span></div></div>${vonk(v.jaren || [])}<span class="zacht" style="display:block;margin-top:8px">${verloop(v.jaren || [])}</span></button></section>` : ""}
-      ${this._cijfers(jr)}${this._l ? `<section class="k weet" id="weet"></section>${this._strook(x)}` : ""}`;
+      <div class="rest"><section class="k b-graf"><div class="kh"><h2>Door de jaren heen</h2>${jr.length ? `<span class="zacht">${jr.deels ? "niet alle jaren bekend" : jr.length + " keer genoteerd"}</span>` : ""}</div>${jr.length ? `<p class="zin">${verloop(jr)}</p><div class="gh"></div>` : ""}</section>
+      ${v ? `<section class="k b-hn"><div class="kh"><h2>Hierna</h2>${ic("chevron-right")}</div><button class="klik" data-nr="${v.nr}"><div class="hiernaast">${img(v.hoes)}<div class="tw"><div class="dlr" style="margin:0"><span class="mid">${v.nr}</span>${delta(v.stand)}</div><div class="ttl">${esc(v.titel)}</div><span class="zacht">${esc(v.artiest)}${v.uit ? "\u00a0·\u00a0" + v.uit : ""}</span></div></div>${vonk(reeks(v))}<span class="zacht" style="display:block;margin-top:8px">${verloop(reeks(v))}</span></button></section>` : ""}
+      ${this._cijfers(jr)}${this._l ? `<section class="k weet" id="weet"></section>${this._strook(x)}` : ""}</div>`;
     this._weetTeken(false);
-    const gs = this._$(".b-graf .gs"); if (gs) gs.scrollLeft = gs.scrollWidth;
-    const s = this._$(".strook"), h = this._$(".st.hier"); if (s && h) s.scrollLeft = h.offsetLeft - s.offsetLeft - (tel ? 20 : 266);
+    this._passen(); if (oud === String(x.nr)) this._$(".rest").scrollLeft = plek;
+  }
+  /* ---- Alles op een scherm: hoogte van het venster, zo nodig een fractie kleiner ---- */
+  _pasStraks() { clearTimeout(this._pt); this._pt = setTimeout(() => this._passen(), 0); }
+  _passen() {
+    clearTimeout(this._pt); const app = this._$(".app"), w = this._$("#w"), br = this.clientWidth; if (!this.isConnected || !br || !w.firstElementChild) return;
+    const hoog = Math.max(360, window.innerHeight - Math.max(0, this.getBoundingClientRect().top + window.scrollY)), vorm = br >= 1080 || (br >= 860 && hoog < br * .95) ? "mac" : br >= 700 ? "ipad" : "tel", t = w.dataset.t;
+    this.style.height = hoog + "px"; w.dataset.v = vorm; w.classList.remove("los"); const gh = this._$(".gh"); if (gh) gh.innerHTML = "";
+    const zet = z => { this._z = z; app.style.width = br / z + "px"; app.style.height = hoog / z + "px"; app.style.transform = z < 1 ? `scale(${z})` : ""; this.style.setProperty("--tik", Math.ceil(44 / z) + "px"); };
+    const past = () => w.scrollHeight <= w.clientHeight + 1 && [...w.querySelectorAll(".k:not(.strk)")].every(k => k.scrollHeight <= k.clientHeight + 2 || k.offsetHeight === 0);
+    const begin = vorm === "mac" ? Math.min(1, br / 1080) : 1, laagst = { mac: .74, ipad: .74, tel: .84 }[vorm]; zet(begin);
+    if (t === "nu" || (t === "cijfers" && vorm !== "tel")) { let z = begin; while (!past() && z - .03 >= laagst) zet(z -= .03); if (!past()) { zet(begin); w.classList.add("los"); } }
+    if (gh && this._x) {
+      const los = w.classList.contains("los"), b = gh.clientWidth, f = b > 900 ? .82 : 1, jr = reeks(this._x), W = los && vorm === "tel" ? Math.max(b, 620) : b / f;
+      gh.innerHTML = grafiek(jr, b / f, W, los ? 250 : Math.max(110, (gh.clientHeight - 37) / f)); const gs = this._$(".b-graf .gs"); if (gs) gs.scrollLeft = gs.scrollWidth;
+    }
+    const s = this._$(".strook"), h = this._$(".st.hier"); if (s && h) { if (vorm === "tel" && !w.classList.contains("los")) s.scrollTop = h.offsetTop - s.offsetTop - 66; else s.scrollLeft = h.offsetLeft - s.offsetLeft - (vorm === "tel" ? 20 : 250); }
   }
   _links(x, rond) {
     const l = [[x.wiki ? "https://nl.wikipedia.org/wiki/" + encodeURIComponent(x.wiki.replace(/ /g, "_")) : "", "wikipedia", "Wikipedia"], [x.npo, "radio", "NPO Radio 2"], ["https://www.youtube.com/results?search_query=" + encodeURIComponent(`${x.artiest} ${x.titel}`), "youtube", "Clip"]];
@@ -285,21 +359,21 @@ class Top2000Card extends HTMLElement {
   }
   _getallen(jr) {
     let st = null, da = null; jr.forEach((y, i) => { const v = jr[i - 1]; if (!v || v[0] !== y[0] - 1) return; const d = v[1] - y[1]; if (d > 0 && (!st || d > st[0])) st = [d, y[0]]; if (d < 0 && (!da || d < da[0])) da = [d, y[0]]; });
-    const b = beste(jr), l = slechtste(jr), nu = jr[jr.length - 1], g = Math.round(jr.reduce((s, y) => s + y[1], 0) / jr.length), P = p => (p - 1) / 1999 * 100, k = p => Math.max(12, Math.min(88, p)), dicht = P(l[1]) - P(b[1]) < 30;
+    const b = beste(jr), l = slechtste(jr), nu = jr[jr.length - 1], g = Math.round(jr.reduce((s, y) => s + y[1], 0) / jr.length), P = p => (2000 - p) / 1999 * 100, k = p => Math.max(12, Math.min(88, p)), dicht = P(b[1]) - P(l[1]) < 30;
     const c = (n, s, kl = "") => `<div><b${kl ? ` style="color:var(--${kl})"` : ""}>${n}</b><span>${s}</span></div>`;
-    return `<div class="schaal" role="img" aria-label="Hoogste plek ${b[1]}, laagste plek ${l[1]}, nu ${nu[1]}"><span class="van" style="left:${P(b[1])}%;width:${Math.max(1, P(l[1]) - P(b[1]))}%"></span><u style="left:${P(nu[1])}%"></u>${dicht ? `<b style="left:${Math.max(31, Math.min(69, (P(b[1]) + P(l[1])) / 2))}%">hoogste ${b[1]} · laagste ${l[1]}</b><em style="left:${Math.max(31, Math.min(69, (P(b[1]) + P(l[1])) / 2))}%">in ${b[0]} en ${l[0]}</em>` : `<b style="left:${k(P(b[1]))}%">${b[1]}</b><em style="left:${k(P(b[1]))}%">hoogste, ${b[0]}</em><b style="left:${k(P(l[1]))}%">${l[1]}</b><em style="left:${k(P(l[1]))}%">laagste, ${l[0]}</em>`}</div>
-      <div class="cf">${c(jr.length + "×", `in de lijst sinds ${jr[0][0]}`)}${c(g, "gemiddelde plek")}${st ? c("+" + st[0], `grootste sprong, ${st[1]}`, "op") : ""}${da ? c("−" + -da[0], `grootste val, ${da[1]}`, "neer") : ""}</div>`;
+    return `<div class="schaal" role="img" aria-label="Hoogste plek ${b[1]}, laagste plek ${l[1]}, nu ${nu[1]}"><span class="van" style="left:${P(l[1])}%;width:${Math.max(1, P(b[1]) - P(l[1]))}%"></span><u style="left:${P(nu[1])}%"></u>${dicht ? `<b style="left:${Math.max(31, Math.min(69, (P(b[1]) + P(l[1])) / 2))}%">hoogste ${b[1]} · laagste ${l[1]}</b><em style="left:${Math.max(31, Math.min(69, (P(b[1]) + P(l[1])) / 2))}%">in ${b[0]} en ${l[0]}</em>` : `<b style="left:${k(P(b[1]))}%">${b[1]}</b><em style="left:${k(P(b[1]))}%">hoogste, ${b[0]}</em><b style="left:${k(P(l[1]))}%">${l[1]}</b><em style="left:${k(P(l[1]))}%">laagste, ${l[0]}</em>`}</div>
+      <div class="cf">${jr.deels ? "" : c(jr.length + "×", `in de lijst sinds ${jr[0][0]}`)}${jr.deels ? "" : c(g, "gemiddelde plek")}${st ? c("+" + st[0], `grootste sprong, ${st[1]}`, "op") : ""}${da ? c("−" + -da[0], `grootste val, ${da[1]}`, "neer") : ""}</div>`;
   }
-  _cijfers(jr) { return jr.length > 1 ? `<section class="k b-cf"><div class="kh"><h2>In cijfers</h2></div>${this._getallen(jr)}</section>` : `<section class="k b-cf"><div class="kh"><h2>In cijfers</h2></div><p class="zin">Eén notering, dus nog geen geschiedenis.</p><p class="zacht" style="margin-top:8px">Hoogste, laagste en gemiddelde plek verschijnen vanaf de tweede keer.</p></section>`; }
+  _cijfers(jr) { if (jr.deels) return `<section class="k b-cf"><div class="kh"><h2>In cijfers</h2></div><p class="zin">${verloop(jr)}</p><p class="zacht" style="margin-top:8px">NPO Radio 2 geeft niet alle jaren van dit nummer, dus een hoogste en laagste plek zijn niet te zeggen.</p></section>`; return jr.length > 1 ? `<section class="k b-cf"><div class="kh"><h2>In cijfers</h2></div>${this._getallen(jr)}</section>` : `<section class="k b-cf"><div class="kh"><h2>In cijfers</h2></div><p class="zin">Eén notering, dus nog geen geschiedenis.</p><p class="zacht" style="margin-top:8px">Hoogste, laagste en gemiddelde plek verschijnen vanaf de tweede keer.</p></section>`; }
   _strook(x) {
     const l = this._l, r = l.slice(Math.max(0, x.nr - 13), x.nr + 5).reverse();
-    return `<section class="k breed"><div class="kh"><h2>Eerder en straks</h2><button class="knop" data-naar style="margin-top:-10px;margin-bottom:-10px">Bekijk in de lijst</button></div><div class="strook">${r.map(y => `<button class="st ${y.nr === x.nr ? "hier" : y.nr > x.nr ? "eer" : ""}" data-nr="${y.nr}">${img(y.hoes)}<span class="tw"><span class="r1"><b>${y.nr}</b>${delta(y.stand)}</span><strong class="af">${esc(y.titel)}</strong><span class="af zacht">${esc(y.artiest)}</span></span></button>`).join("")}</div></section>`;
+    return `<section class="k breed strk"><button class="kh" data-naar><h2>Eerder en straks</h2><span class="naar">Bekijk in de lijst</span></button><div class="strook">${r.map(y => `<button class="st ${y.nr === x.nr ? "hier" : y.nr > x.nr ? "eer" : ""}" data-nr="${y.nr}">${img(y.hoes)}<span class="tw"><span class="r1"><b>${y.nr}</b>${delta(y.stand)}</span><strong class="af">${esc(y.titel)}</strong><span class="af zacht">${esc(y.artiest)}</span></span></button>`).join("")}</div></section>`;
   }
 
   /* ---- Weetjes, elk met een klein plaatje ---- */
   _weetjes(x) {
     const l = this._l, uit = [], fam = this._familie(x.artiest), h = esc(hoofd(x.artiest)), n = sprong(x.stand);
-    const lat = (nrs, dit) => `<svg class="info" viewBox="0 0 300 44" aria-hidden="true"><rect x="0" y="14" width="300" height="8" rx="4" fill="rgba(255,255,255,.1)"/>${nrs.map(q => `<rect x="${(q / 2000 * 296).toFixed(1)}" y="${q === dit ? 6 : 11}" width="${q === dit ? 5 : 3}" height="${q === dit ? 24 : 14}" rx="1.5" fill="${q === dit ? "#ffb800" : "#e60000"}"/>`).join("")}<text x="0" y="42" class="as">1</text><text x="300" y="42" text-anchor="end" class="as">2000</text></svg>`;
+    const lat = (nrs, dit) => `<svg class="info" viewBox="0 0 300 44" aria-hidden="true"><rect x="0" y="14" width="300" height="8" rx="4" fill="rgba(255,255,255,.1)"/>${nrs.map(q => `<rect x="${((2000 - q) / 2000 * 296).toFixed(1)}" y="${q === dit ? 6 : 11}" width="${q === dit ? 5 : 3}" height="${q === dit ? 24 : 14}" rx="1.5" fill="${q === dit ? "#ffb800" : "#e60000"}"/>`).join("")}<text x="0" y="42" class="as">2000</text><text x="300" y="42" text-anchor="end" class="as">1</text></svg>`;
     if (fam.length > 1) { const i = fam.findIndex(y => y.nr === x.nr) + 1; uit.push([`${h} staat met <b>${fam.length} nummers</b> in de lijst. Dit is ${i === 1 ? "het hoogste" : i === fam.length ? "het laagste" : "nummer " + i} van het rijtje; bovenaan staat ${esc(fam[0].titel)} op ${fam[0].nr}.`, lat(fam.map(y => y.nr), x.nr)]); }
     else if (fam.length) uit.push([`Dit is het <b>enige nummer</b> van ${h} in de lijst van dit jaar.`, lat([x.nr], x.nr)]);
     if (x.uit) {
@@ -307,21 +381,25 @@ class Top2000Card extends HTMLElement {
       if (j.length > 1) uit.push([`Uit <b>${x.uit}</b> staan ${j.length} nummers in de lijst. Het hoogste is ${esc(j[0].titel)} van ${esc(j[0].artiest)}, op ${j[0].nr}.`, `<svg class="info" viewBox="0 0 300 64" aria-hidden="true">${js.map((q, i) => { const hh = (t[q] || 0) / mx * 42; return `<rect x="${(i * bw + 1).toFixed(1)}" y="${(46 - hh).toFixed(1)}" width="${(bw - 2.5).toFixed(1)}" height="${Math.max(1, hh).toFixed(1)}" rx="2" fill="${q === x.uit ? "#ffb800" : "rgba(230,0,0,.8)"}"/>`; }).join("")}<text x="0" y="62" class="as">${js[0]}</text><text x="300" y="62" text-anchor="end" class="as">${js[js.length - 1]}</text></svg>`]);
     }
     if (n) {
-      const g = l.filter(y => { const m = sprong(y.stand); return m && (m > 0) === (n > 0); }), r = g.filter(y => Math.abs(sprong(y.stand)) > Math.abs(n)).length + 1, px = 6 + (r - 1) / Math.max(1, g.length - 1) * 288;
-      uit.push([`Met ${n > 0 ? "+" : "−"}${Math.abs(n)} is dit <b>nummer ${r} van de ${g.length} ${n > 0 ? "stijgers" : "dalers"}</b> van dit jaar.`, `<svg class="info" viewBox="0 0 300 50" aria-hidden="true"><path d="M0 8 L300 20 L300 24 L0 34Z" fill="${n > 0 ? "rgba(52,211,153,.45)" : "rgba(255,123,123,.4)"}"/><circle cx="${px.toFixed(1)}" cy="21" r="8" fill="#ffb800" stroke="#141927" stroke-width="3"/><text x="0" y="48" class="as">grootste ${n > 0 ? "sprong" : "val"}</text><text x="300" y="48" text-anchor="end" class="as">kleinste</text></svg>`]);
+      const g = l.filter(y => { const m = sprong(y.stand); return m && (m > 0) === (n > 0); }), r = g.filter(y => Math.abs(sprong(y.stand)) > Math.abs(n)).length + 1, px = 294 - (r - 1) / Math.max(1, g.length - 1) * 288;
+      uit.push([`Met ${n > 0 ? "+" : "−"}${Math.abs(n)} is dit <b>nummer ${r} van de ${g.length} ${n > 0 ? "stijgers" : "dalers"}</b> van dit jaar.`, `<svg class="info" viewBox="0 0 300 50" aria-hidden="true"><path d="M300 8 L0 20 L0 24 L300 34Z" fill="${n > 0 ? "rgba(52,211,153,.45)" : "rgba(255,123,123,.4)"}"/><circle cx="${px.toFixed(1)}" cy="21" r="8" fill="#ffb800" stroke="#141927" stroke-width="3"/><text x="0" y="48" class="as">kleinste</text><text x="300" y="48" text-anchor="end" class="as">grootste ${n > 0 ? "sprong" : "val"}</text></svg>`]);
     }
     const aandeel = (w, t, kl) => { const g = l.filter(y => y.stand === w).length; uit.push([t(g), `<svg class="info" viewBox="0 0 300 36" aria-hidden="true">${Array.from({ length: 100 }, (_, i) => `<circle cx="${6 + i % 34 * 8.8}" cy="${6 + Math.floor(i / 34) * 11}" r="3.4" fill="${i < Math.round(g / 20) ? kl : "rgba(255,255,255,.14)"}"/>`).join("")}</svg><span class="zacht">Elke stip is 20 nummers.</span>`]); };
     if (x.stand === "-") aandeel("-", g => `Een van de <b>${g} debutanten</b> van dit jaar.`, "#ffb800");
     if (x.stand === "terug") aandeel("terug", g => `Een van de <b>${g} nummers</b> die dit jaar terug zijn in de lijst.`, "#ffb800");
-    if (x.uit && x.jaren && x.jaren.length && x.uit < 1999 && x.jaren[0][0] > 1999) { const s = x.uit, e = this._jaar, X = q => 8 + (q - s) / (e - s) * 284; uit.push([`Het kwam uit in ${x.uit}, maar haalde de lijst pas in <b>${x.jaren[0][0]}</b> voor het eerst.`, `<svg class="info" viewBox="0 0 300 46" aria-hidden="true"><line x1="8" x2="${X(x.jaren[0][0])}" y1="14" y2="14" stroke="rgba(255,255,255,.3)" stroke-width="3" stroke-dasharray="2 6"/><line x1="${X(x.jaren[0][0])}" x2="292" y1="14" y2="14" stroke="#e60000" stroke-width="5" stroke-linecap="round"/><circle cx="8" cy="14" r="6" fill="#fff"/><circle cx="${X(x.jaren[0][0])}" cy="14" r="8" fill="#ffb800"/><text x="2" y="40" class="as">${s}</text><text x="${X(x.jaren[0][0])}" y="40" text-anchor="${X(x.jaren[0][0]) > 270 ? "end" : "middle"}" class="as nu">${x.jaren[0][0]}</text></svg>`]); }
-    return uit;
+    if (!x.deels && x.uit && x.jaren && x.jaren.length && x.uit < 1999 && x.jaren[0][0] > 1999) { const s = x.uit, e = this._jaar, X = q => 8 + (q - s) / (e - s) * 284; uit.push([`Het kwam uit in ${x.uit}, maar haalde de lijst pas in <b>${x.jaren[0][0]}</b> voor het eerst.`, `<svg class="info" viewBox="0 0 300 46" aria-hidden="true"><line x1="8" x2="${X(x.jaren[0][0])}" y1="14" y2="14" stroke="rgba(255,255,255,.3)" stroke-width="3" stroke-dasharray="2 6"/><line x1="${X(x.jaren[0][0])}" x2="292" y1="14" y2="14" stroke="#e60000" stroke-width="5" stroke-linecap="round"/><circle cx="8" cy="14" r="6" fill="#fff"/><circle cx="${X(x.jaren[0][0])}" cy="14" r="8" fill="#ffb800"/><text x="2" y="40" class="as">${s}</text><text x="${X(x.jaren[0][0])}" y="40" text-anchor="${X(x.jaren[0][0]) > 270 ? "end" : "middle"}" class="as nu">${x.jaren[0][0]}</text></svg>`]); }
+    /* 1 over het nummer, 2 over de artiest, daarna de lijst */
+    const bron = w => w ? `<a class="zacht bron" href="https://nl.wikipedia.org/wiki/${encodeURIComponent(w.replace(/ /g, "_"))}" target="_blank" rel="noopener noreferrer">Bron: Wikipedia</a>` : "", q = (x.jaren || []).length, eigen = x.feit || (x.over === "nummer" && kort(x.verhaal));
+    const een = x.deels && !eigen ? null : eigen ? [esc(eigen), bron(x.feitwiki || x.wiki), "Over het nummer"] : q ? [`<b>${esc(x.titel)}</b>${x.uit ? ` kwam uit in ${x.uit} en` : ""} staat dit jaar voor de ${q}e keer in de lijst.${q > 1 ? ` De beste plek was ${beste(x.jaren)[1]}, in ${beste(x.jaren)[0]}.` : ""}`, "", "Over het nummer"] : null;
+    const over = x.artfeit ? [esc(x.artfeit), bron(x.artwiki), "Over de artiest"] : x.over === "artiest" && x.verhaal ? [esc(kort(x.verhaal)), bron(x.wiki), "Over de artiest"] : null;
+    return [een, over, ...uit].filter(Boolean);
   }
   _weetTeken(beweeg) {
     const el = this._$("#weet"), x = this._x; if (!el || !x || !this._l) return;
     const w = this._weetjes(x); if (!w.length) { el.remove(); return; }
     const i = this._w % w.length;
-    if (!beweeg) el.innerHTML = `<div class="kh"><h2>Leuk om te weten</h2><span class="zacht" id="wt"></span></div><div class="wb" id="wb" aria-live="polite"></div><div class="wf"><div class="stip" id="ws" aria-hidden="true"></div>${w.length > 1 ? `<button class="knop" data-weet>Volgend weetje</button>` : ""}</div>`;
-    const b = this._$("#wb"); b.innerHTML = `<p>${w[i][0]}</p>${w[i][1]}`; this._$("#wt").textContent = `${i + 1} van ${w.length}`; this._$("#ws").innerHTML = w.map((_, q) => `<i class="${q === i ? "a" : ""}"></i>`).join("");
+    if (!beweeg) el.innerHTML = `<div class="kh"><h2>Leuk om te weten</h2><span class="zacht" id="wt"></span>${w.length > 1 ? `<button class="knop" data-weet>Volgend weetje</button>` : ""}</div><div class="wb" id="wb" aria-live="polite"></div>`;
+    const b = this._$("#wb"); b.innerHTML = `<div class="wt">${w[i][2] ? `<span class="wk">${w[i][2]}</span>` : ""}<p class="${w[i][2] && w[i][0].length > 110 ? "lang" : ""}">${w[i][0]}</p>${w[i][2] ? w[i][1] : ""}</div>${w[i][2] ? "" : `<div class="wi">${w[i][1]}</div>`}`; this._$("#wt").textContent = `${i + 1} van ${w.length}`;
     if (beweeg) { b.classList.remove("in"); void b.offsetWidth; b.classList.add("in"); }
   }
 
@@ -329,10 +407,10 @@ class Top2000Card extends HTMLElement {
   _telling() { const t = { op: 0, neer: 0, nieuw: 0, terug: 0, gelijk: 0 }; this._l.forEach(y => t[this._groep(y)]++); return t; }
   _groep(y) { const k = soort(y.stand); return k === "goud" ? (y.stand === "-" ? "nieuw" : "terug") : k; }
   _lijst(el, top) {
-    el.innerHTML = top + `<section class="k breed"><div style="display:flex;gap:10px"><label class="zoek">${ic("magnify")}<input id="q" type="search" placeholder="Zoek nummer of artiest" aria-label="Zoek nummer of artiest" autocomplete="off" enterkeyhint="search" value="${esc(this._f.q)}"></label>${this._x ? `<button class="rond" style="width:48px;height:48px" data-naar aria-label="Naar het nummer van nu" title="Naar het nummer van nu">${ic("crosshairs-gps")}</button>` : ""}</div><div class="chips" id="chips"></div><p class="zacht" id="tel" role="status" style="margin:4px 0 8px"></p><div class="rijen" id="rijen"></div><div id="eind" style="height:1px"></div></section>`;
+    el.innerHTML = top + `<section class="k breed"><div style="display:flex;gap:10px"><label class="zoek">${ic("magnify")}<input id="q" type="search" placeholder="Zoek nummer of artiest" aria-label="Zoek nummer of artiest" autocomplete="off" enterkeyhint="search" value="${esc(this._f.q)}"></label>${this._x ? `<button class="rond" style="width:48px;height:48px" data-naar aria-label="Naar het nummer van nu" title="Naar het nummer van nu">${ic("crosshairs-gps")}</button>` : ""}</div><div class="chips" id="chips"></div><p class="zacht" id="tel" role="status" style="margin:4px 0 8px"></p><div class="schuif" id="sf"><div class="rijen" id="rijen"></div><div id="eind" style="height:1px"></div></div></section>`;
     this._chips(); this._rijen(false);
     if (this._io) this._io.disconnect();
-    this._io = new IntersectionObserver(z => { if (z[0].isIntersecting) this._meer(); }, { rootMargin: "900px" }); this._io.observe(this._$("#eind"));
+    this._io = new IntersectionObserver(z => { if (z[0].isIntersecting) this._meer(); }, { root: this._$("#sf"), rootMargin: "900px" }); this._io.observe(this._$("#eind"));
   }
   _chips() {
     const t = this._telling(), f = this._f, d = [...new Set(this._l.filter(y => y.uit).map(y => decennium(y.uit)))].sort(), c = this._$("#chips"), pos = c.scrollLeft;
@@ -343,7 +421,7 @@ class Top2000Card extends HTMLElement {
     this._r = this._l.filter(y => (!f.s || this._groep(y) === f.s) && (!f.d || (y.uit && decennium(y.uit) === f.d)) && q.every(w => y._z.includes(w) || String(y.nr) === w));
     if (f.s === "op" || f.s === "neer") this._r = [...this._r].sort((a, b) => Math.abs(sprong(b.stand)) - Math.abs(sprong(a.stand)));
     if (this._vanaf && !f.q && !f.s && !f.d) this._r = this._r.filter(y => y.nr >= this._vanaf);
-    this._tot = 0; el.innerHTML = this._r.length ? "" : `<div class="leeg" style="grid-column:1/-1">Niets gevonden.<br><button class="knop" data-wis style="margin-top:14px">Wis de filters</button></div>`;
+    this._tot = 0; this._$("#sf").scrollTop = 0; el.innerHTML = this._r.length ? "" : `<div class="leeg" style="grid-column:1/-1">Niets gevonden.<br><button class="knop" data-wis style="margin-top:14px">Wis de filters</button></div>`;
     this._$("#tel").innerHTML = this._vanaf && !f.q && !f.s && !f.d ? `Vanaf plek ${this._vanaf} <button data-wis class="ar" style="font-size:13px;margin-left:8px">Toon vanaf 1</button>` : `${this._r.length} ${this._r.length === 1 ? "nummer" : "nummers"}${f.s === "op" ? ", grootste sprong eerst" : f.s === "neer" ? ", grootste val eerst" : ""}`;
     this._meer(); if (beweeg) { el.classList.remove("wissel"); void el.offsetWidth; el.classList.add("wissel"); }
   }
@@ -366,16 +444,16 @@ class Top2000Card extends HTMLElement {
   /* ---- Paneel ---- */
   _open(h) { const d = this._$("#d"); d.innerHTML = `<div class="pk"><button class="rond" data-dicht aria-label="Sluiten">${ic("close")}</button></div><div class="pan">${h}</div>`; if (!d.open) d.showModal(); d.scrollTop = 0; }
   _paneelNummer(n) {
-    const x = this._nr(n); if (!x.nr) return; const jr = x.jaren || [], b = Math.min(480, this.clientWidth) - 52;
+    const x = this._nr(n); if (!x.nr) return; const jr = reeks(x), b = Math.min(480, this.clientWidth) - 52;
     this._open(`<div class="nrij"><div class="plaat" style="width:120px;margin-right:32px"><div class="lp"></div>${img(x.hoes)}</div><div class="tw"><div class="cijfer">${x.nr}</div></div></div><div class="dlr" style="margin-top:18px">${delta(x.stand, "groot")}<small>${uitleg(x.stand)}</small></div>
       <h1>${esc(x.titel)}</h1><button class="ar" data-artiest="${esc(x.artiest)}">${esc(x.artiest)}${x.uit ? "\u00a0·\u00a0" + x.uit : ""}</button>
       ${x.verhaal ? `<h2>${x.over === "artiest" ? "Over de artiest" : "Het verhaal"}</h2><p class="tekst">${esc(x.verhaal)}</p><p class="zacht" style="margin-top:6px">Bron: Wikipedia</p>` : ""}<div class="kn">${this._links(x, false)}</div>
-      ${jr.length ? `<h2>Door de jaren heen</h2><p class="zin" style="font-size:19px">${verloop(jr)}</p>${grafiek(jr, b, b, 230)}` : ""}${jr.length > 1 ? `<h2>In cijfers</h2>${this._getallen(jr)}` : ""}`);
+      ${jr.length ? `<h2>Door de jaren heen</h2><p class="zin" style="font-size:19px">${verloop(jr)}</p>${grafiek(jr, b, b, 230)}` : ""}${jr.length > 1 && !jr.deels ? `<h2>In cijfers</h2>${this._getallen(jr)}` : ""}`);
   }
   _paneelArtiest(a) {
     const f = this._familie(a), h = hoofd(a); if (!f.length) return; const s = f.filter(y => sprong(y.stand) > 0).length, d = f.filter(y => sprong(y.stand) < 0).length;
     this._open(`<h1 style="margin-top:4px;padding-right:56px">${esc(h)}</h1><p class="zacht" style="font-size:15px;margin-top:6px">${f.length} ${f.length === 1 ? "nummer" : "nummers"} in de lijst van ${this._jaar}${s || d ? `: ${s} gestegen, ${d} gedaald` : ""}</p>
-      <svg class="info" viewBox="0 0 300 44" role="img" aria-label="Plekken in de lijst"><rect y="14" width="300" height="8" rx="4" fill="rgba(255,255,255,.1)"/>${f.map(y => `<rect x="${(y.nr / 2000 * 296).toFixed(1)}" y="9" width="3.5" height="18" rx="1.7" fill="#ffb800"/>`).join("")}<text x="0" y="42" class="as">1</text><text x="300" y="42" text-anchor="end" class="as">2000</text></svg><h2>Nummers</h2><div class="rijen">${f.map(y => this._rij(y)).join("")}</div>`);
+      <svg class="info" viewBox="0 0 300 44" role="img" aria-label="Plekken in de lijst"><rect y="14" width="300" height="8" rx="4" fill="rgba(255,255,255,.1)"/>${f.map(y => `<rect x="${((2000 - y.nr) / 2000 * 296).toFixed(1)}" y="9" width="3.5" height="18" rx="1.7" fill="#ffb800"/>`).join("")}<text x="0" y="42" class="as">2000</text><text x="300" y="42" text-anchor="end" class="as">1</text></svg><h2>Nummers</h2><div class="rijen">${f.map(y => this._rij(y)).join("")}</div>`);
   }
 }
 if (!customElements.get("top2000-card")) customElements.define("top2000-card", Top2000Card);

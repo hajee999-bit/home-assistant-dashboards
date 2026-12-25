@@ -96,6 +96,34 @@ def maak():
     print("lijst", jaar, len(uit), "eerste keer", sum(x[1] == "-" for x in uit), "terug", sum(x[1] == "terug" for x in uit), "grens", grens)
 
 
+def klopt(rij, x):
+    """Past de geschiedenis bij de plek van vorig jaar uit de lijst? Zo niet, dan mist NPO jaren onder dit volgnummer."""
+    j = dict(map(tuple, x.get("jaren") or []))
+    if x.get("deels"):
+        return True
+    if rij[1] in ("-", "terug"):
+        return rij[1] == "-" or any(k < time.localtime().tm_year for k in j)
+    return j.get(time.localtime().tm_year - 1) == rij[0] + (0 if rij[1] == "=" else int(rij[1]))
+
+
+def aanvullen(rij, x):
+    """Zoekt de ontbrekende jaren onder een andere versie van hetzelfde nummer, herkend aan precies dezelfde plek dit of vorig jaar."""
+    nu = time.localtime().tm_year; j = dict(map(tuple, x.get("jaren") or []))
+    vorig = rij[0] + (0 if rij[1] == "=" else int(rij[1])) if rij[1] not in ("-", "terug") else None
+    for y in json.loads(haal("/api/statistics/search/track/" + quote(re.sub(r"\s*\(.*?\)", "", rij[3]), safe=""))):
+        if artiest_lijkt(kaal(y["artist_slug"].replace("-", " ")), kaal(rij[2])) < 0.6:
+            continue
+        p = [(int(z["name"]), z["position"]) for z in json.loads(haal("/api/statistics/positions/track/%s" % y["id"])) if z.get("position")]
+        if (nu, rij[0]) in p or (vorig and (nu - 1, vorig) in p):
+            for k, v in p:
+                j.setdefault(k, v)
+    heel = not vorig and any(k < nu for k in j) or vorig and j.get(nu - 1) == vorig
+    j[nu] = rij[0]
+    if vorig:
+        j[nu - 1] = vorig
+    return {**x, "jaren": [list(z) for z in sorted(j.items())], **({} if heel else {"deels": True})}
+
+
 def door_de_jaren(rij):
     """Plaats per editie en het jaar van uitgave, uit de statistieken van NPO Radio 2."""
     a, t = rij[6].rstrip("/").split("/")[-2:]
@@ -107,7 +135,8 @@ def door_de_jaren(rij):
         return {}
     p = json.loads(haal("/api/statistics/positions/track/%s" % ids[0]))
     j = [[int(x["name"]), x["position"]] for x in p if x.get("position")]
-    return {"jaren": j, "uit": next((x["release_year"] for x in p if x.get("release_year")), None)}
+    uit = {"jaren": j, "uit": next((x["release_year"] for x in p if x.get("release_year")), None)}
+    return uit if klopt(rij, uit) else aanvullen(rij, uit)
 
 
 def wiki(**q):
@@ -156,40 +185,95 @@ def stuk(z, i, maximum=430):
     return uit
 
 
+def kandidaten(vol, maximum):
+    """Stukken uit een artikel over een nummer, met een score: (score, volgorde, tekst, eerste zin)."""
+    delen = [(zinnen(re.split(r"^==", vol, maxsplit=1, flags=re.M)[0]), 0)]
+    for m in re.finditer(r"^==+ *(?:%s)[^=\n]*==+\n(.*?)(?=^==|\Z)" % KOPPEN, vol, re.S | re.M | re.I):
+        delen += [(zinnen(x), 1) for x in m.group(1).split("\n") if len(x) > 60]
+    uit = []
+    for d, (z, bonus) in enumerate(delen):
+        for i, x in enumerate(z):
+            if not 35 < len(x) <= min(320, maximum) or x[-1] not in '.!?"\u201d' or (d == 0 and i == 0):
+                continue
+            t = stuk(z, i, maximum)
+            w = len(set(g.lower() if isinstance(g, str) else g[0].lower() for g in GOED.findall(t))) + bonus
+            w -= 3 * bool(LOS.match(x)) + 2 * bool(HAAK.search(x[:60])) + 1.5 * bool(SAAI.search(x)) + (len(t) < 90)
+            uit.append((w, (-d, -i), t, x))
+    return uit
+
+
+OVER = re.compile(r"\b(nummer|single|lied|liedje|song|videoclip|clip|plaat|versie|compositie)\b", re.I)  # zin gaat herkenbaar over het nummer
+
+
+SOORT = r"(?:nummer|single|lied|liedje|song|hit|ballad|compositie|kerstlied|rocknummer|popnummer|hitsingle|debuutsingle|titelnummer|titelsong|volkslied|chanson|soulnummer)"
+
+
+def gaat_over(titel, intro, rij):
+    """Echt een artikel over dit nummer van deze artiest, en niet over iets anders met dezelfde naam."""
+    tussen = re.search(r"\(([^)]*)\)\s*$", titel)
+    naam = [w for w in kaal(rij[2]).split() if len(w) > 2] or kaal(rij[2]).split()
+    if lijkt(zonder_haakjes(titel), zonder_haakjes(rij[3])) < 0.9:
+        return False
+    if tussen and kaal(tussen.group(1)) not in kaal(rij[3]) and not re.search(r"\b(nummer|single|lied|song|hit)", tussen.group(1), re.I) and not any(w in kaal(tussen.group(1)).split() for w in naam):
+        return False
+    begin = " ".join(zinnen(intro)[:2])
+    if not re.search(r"\b(is|was|zijn|betreft|werd)\b[^.]{0,140}?\b%s\b" % SOORT, begin, re.I):
+        return False
+    return sum(w in kaal(intro + " " + titel).split() for w in naam) >= max(1, len(naam) * 0.6)
+
+
+def feit(titel, al, rij):
+    """Tweede stukje uit hetzelfde artikel over het nummer, zonder overlap met het verhaal."""
+    vol = (wiki(titles=titel, redirects=1) or [{}])[0].get("extract", "")
+    if not gaat_over(titel, vol.split("\n==")[0], rij):
+        return None
+    naam = zonder_haakjes(titel)
+    k = [x for x in kandidaten(vol, 240) if not LOS.match(x[3]) and not re.search(r"\bander(e)? (lied|nummer|single)", x[3])
+         and (OVER.search(x[3]) or naam in kaal(x[3])) and not any(z in al for z in zinnen(x[2]))]
+    begin = stuk(zinnen(vol.split("\n==")[0]), 0, 260) if vol else ""
+    return {"feit": max(k)[2] if k and max(k)[0] >= 0 else begin if 40 < len(begin) <= 330 and begin[:60] not in al else None}
+
+
+def over_artiest(naam, al):
+    """Weetje uit de inleiding van het artikel over de artiest: een zin die op zichzelf staat, anders het begin."""
+    for n in dict.fromkeys((naam, re.split(r"\s+(?:&|ft\.?|feat\.?|met|and|en)\s+|,\s+", naam)[0])):
+        for p in sorted(wiki(generator="search", gsrsearch=n, gsrlimit=6, exintro=1, exlimit=6), key=lambda p: p["index"]):
+            z = zinnen(p.get("extract", ""))
+            if not z or lijkt(zonder_haakjes(p["title"]), kaal(n)) <= 0.92 or not MUZIEK.search(" ".join(z[:2])):
+                continue
+            k = []
+            for i, x in enumerate(z[1:], 1):
+                if 50 < len(x) <= 240 and x[-1] in '.!?"' and x not in al and not LOS.match(x) and not HAAK.search(x[:60]):
+                    t = x if len(z) < i + 2 or len(x) + len(z[i + 1]) > 239 or z[i + 1] in al else x + " " + z[i + 1]
+                    k.append((len(set(str(g).lower() for g in GOED.findall(t))), -i, t))
+            if k and max(k)[0] > 0:
+                return {"artfeit": max(k)[2], "artwiki": p["title"]}
+            t = stuk(z, 0, 260)
+            return {"artfeit": None if t[:80] in al or len(t) > 330 else t, "artwiki": p["title"]}
+    return {"artfeit": None}
+
+
 def verhaal(rij):
     """Verhaal uit het Wikipedia-artikel over precies dit nummer; anders kort over de artiest; anders niets."""
-    art, tit = kaal(rij[2]), zonder_haakjes(rij[3])
+    art, over_nr = kaal(rij[2]), {}
     ps = sorted(wiki(generator="search", gsrsearch="%s %s" % (rij[3], rij[2]), gsrlimit=6, exintro=1, exlimit=6), key=lambda p: p["index"])
-    naam = [w for w in art.split() if len(w) > 2] or art.split()
     for p in ps:
-        intro = p.get("extract", ""); eerste = " ".join(zinnen(intro)[:2])
-        if lijkt(zonder_haakjes(p["title"]), tit) < 0.9 or "(album" in p["title"]:
-            continue
-        if not re.search(r"\b(nummer|single|lied|liedje|song|hit|ballad|compositie|kerstlied)\b", eerste, re.I):
-            continue
-        if sum(w in kaal(intro + " " + p["title"]).split() for w in naam) < max(1, len(naam) * 0.6):
+        intro = p.get("extract", "")
+        if not gaat_over(p["title"], intro, rij):
             continue
         vol = (wiki(pageids=p["pageid"]) or [{}])[0].get("extract", "")
-        delen = [(zinnen(intro), 0)]
-        for m in re.finditer(r"^==+ *(?:%s)[^=\n]*==+\n(.*?)(?=^==|\Z)" % KOPPEN, vol, re.S | re.M | re.I):
-            delen += [(zinnen(x), 1) for x in m.group(1).split("\n") if len(x) > 60]
-        kand = []
-        for d, (z, bonus) in enumerate(delen):
-            for i, x in enumerate(z):
-                if not 35 < len(x) <= 320 or x[-1] not in '.!?"”' or (d == 0 and i == 0):
-                    continue
-                t = stuk(z, i)
-                w = len(set(g.lower() if isinstance(g, str) else g[0].lower() for g in GOED.findall(t))) + bonus
-                w -= 3 * bool(LOS.match(x)) + 2 * bool(HAAK.search(x[:60])) + 1.5 * bool(SAAI.search(x)) + (len(t) < 90)
-                kand.append((w, -d, -i, t))
+        kand = kandidaten(vol, 430)
         if kand and max(kand)[0] >= 0:
-            return {"verhaal": max(kand)[3], "over": "nummer", "wiki": p["title"]}
+            return {"verhaal": max(kand)[2], "over": "nummer", "wiki": p["title"]}
+        begin = stuk(zinnen(intro), 0, 260)  # wel een artikel, geen verhaal: dan het begin als weetje
+        if 40 < len(begin) <= 330:
+            over_nr = {"feit": begin, "feitwiki": p["title"]}
         break
     for p in ps:
         z = zinnen(p.get("extract", ""))
         if z and lijkt(zonder_haakjes(p["title"]), art) > 0.92 and MUZIEK.search(" ".join(z[:2])):
-            return {"verhaal": stuk(z, 0, 330), "over": "artiest", "wiki": p["title"]}
-    return {"verhaal": None}
+            return {"verhaal": stuk(z, 0, 330), "over": "artiest", "wiki": p["title"], **over_nr}
+    return {"verhaal": None, **over_nr}
 
 
 def publiek(d, e):
@@ -198,7 +282,7 @@ def publiek(d, e):
     os.makedirs(www, exist_ok=True)
     schrijf(os.path.join(www, "lijst.json"), {"jaar": d["jaar"], "lijst": [
         {"nr": r[0], "stand": r[1], "artiest": r[2], "titel": r[3], "tijd": r[4], "hoes": r[5], "npo": NPO + r[6],
-         **{k: v for k, v in e["nrs"].get(str(r[0]), {}).items() if k in ("jaren", "uit", "verhaal", "over", "wiki") and v}} for r in d["lijst"]]})
+         **{k: v for k, v in e["nrs"].get(str(r[0]), {}).items() if k in ("jaren", "deels", "uit", "verhaal", "over", "wiki", "feit", "feitwiki", "artfeit", "artwiki") and v}} for r in d["lijst"]]})
 
 
 def maak_extra():
@@ -218,7 +302,7 @@ def maak_extra():
         except Exception:
             return r[0], None
     with ThreadPoolExecutor(3) as p:
-        for i, (n, x) in enumerate(p.map(jaren, [r for r in rijen if "jaren" not in e["nrs"].get(str(r[0]), {})]), 1):
+        for i, (n, x) in enumerate(p.map(jaren, [r for r in rijen if "jaren" not in e["nrs"].get(str(r[0]), {}) or not klopt(r, e["nrs"][str(r[0])])]), 1):
             if x:
                 e["nrs"].setdefault(str(n), {}).update(x)
             if i % 100 == 0:
@@ -226,9 +310,25 @@ def maak_extra():
     schrijf(EXTRA, e)
     publiek(d, e)
     print("jaren", sum("jaren" in x for x in e["nrs"].values()), flush=True)
-    for i, r in enumerate([r for r in rijen if "verhaal" not in e["nrs"].get(str(r[0]), {})], 1):
+    art = {}
+    for r in rijen:
+        x = e["nrs"].get(str(r[0]), {})
+        if "artfeit" in x:
+            art[r[2]] = {k: x[k] for k in ("artfeit", "artwiki") if k in x}
+    for i, r in enumerate([r for r in rijen if e["nrs"].get(str(r[0]), {}).get("v") != 2], 1):
+        x = e["nrs"].setdefault(str(r[0]), {})
         try:
-            e["nrs"].setdefault(str(r[0]), {}).update(verhaal(r))
+            x.pop("feit", None); x.pop("feitwiki", None)
+            f = feit(x["wiki"], x["verhaal"], r) if x.get("over") == "nummer" else None
+            if f is None:
+                for k in ("verhaal", "over", "wiki"):
+                    x.pop(k, None)
+                x.update(verhaal(r))
+                f = feit(x["wiki"], x["verhaal"], r) if x.get("over") == "nummer" else None
+            x.update(f or {"feit": x.get("feit")})
+            if r[2] not in art:
+                art[r[2]] = over_artiest(r[2], x["verhaal"] if x.get("over") == "artiest" else "")
+            x.update(art[r[2]]); x["v"] = 2
         except Exception as fout:
             print("verhaal", r[0], str(fout)[:80], flush=True)
         if i % 3 == 0:

@@ -4,11 +4,13 @@ Luister je naar de Top 2000 op NPO Radio 2, dan laat dit dashboard zien welk num
 
 ![Het nummer van nu op een breed scherm](images/breed-nu.jpg)
 
-- **Nu:** het nummer op de radio, de plaats, het verschil met vorig jaar, het verloop sinds 1999, een verhaal erbij en het volgende nummer.
+- **Nu:** het nummer op de radio, de plaats, het verschil met vorig jaar, het verloop sinds 1999, een verhaal erbij, weetjes over het nummer en de artiest, en het volgende nummer. Alles past op één scherm; op de telefoon veeg je door de kaarten onderaan.
 - **Lijst:** alle 2000 nummers, met zoeken en filters voor stijgers, dalers, nieuw, terug en decennium.
 - **Cijfers:** de grootste stijgers en dalers, de verdeling over de decennia en de artiesten met de meeste nummers.
 
 Tik op een nummer of artiest voor alle details. De indeling past zich aan telefoon, tablet en computer aan.
+
+<img src="images/tablet-nu.jpg" width="50%" alt="Tablet: nu">
 
 | | |
 |---|---|
@@ -72,7 +74,14 @@ Open `config/packages/top2000.yaml`. Vervang overal `media_player.mijn_radio` do
 3. Open het dashboard en klik rechtsboven op het potlood. Klik daarna op de drie puntjes en kies **Ruwe configuratie-editor**.
 4. Haal alles weg wat er staat, plak de inhoud van `dashboard.yaml` erin en klik op **Opslaan**.
 
-Klaar. Vanaf 25 december haalt Home Assistant de lijst zelf op, elk jaar opnieuw. De plaatsen door de jaren heen komen daarna binnen. De verhalen van Wikipedia worden rustig op de achtergrond opgehaald, te beginnen met wat er het eerst op de radio komt. Dat duurt een aantal uren.
+Klaar. Vanaf 25 december haalt Home Assistant de lijst zelf op, elk jaar opnieuw. De plaatsen door de jaren heen komen daarna binnen. De verhalen en weetjes van Wikipedia worden rustig op de achtergrond opgehaald, te beginnen met wat er het eerst op de radio komt. Dat duurt een aantal uren.
+
+### Bijwerken naar een nieuwere versie
+
+1. Vervang `top2000.py` en `top2000-card.js` door de nieuwe bestanden.
+2. Verander bij **Bronnen** de URL in `/local/top2000/top2000-card.js?v=2`, en verhoog dat getal bij elke volgende versie. Anders blijft je browser de oude kaart tonen.
+
+De lijst die al binnen is blijft staan. Nieuwe weetjes worden daarna vanzelf op de achtergrond aangevuld.
 
 ## Eerst bekijken met voorbeeldgegevens
 
@@ -109,6 +118,6 @@ Zo lees je het verschil: `+12` is gestegen, `-12` is gezakt, `=` is dezelfde ple
 ## Waar de gegevens vandaan komen
 
 - De lijst, de plaatsen per jaar en de hoezen komen van de website van [NPO Radio 2](https://www.nporadio2.nl/top2000). Dat is geen officiële koppeling, dus die kan zonder aankondiging veranderen.
-- De verhalen komen van de Nederlandstalige [Wikipedia](https://nl.wikipedia.org) (CC BY-SA). Het dashboard noemt de bron en linkt naar het artikel.
+- De verhalen en weetjes komen van de Nederlandstalige [Wikipedia](https://nl.wikipedia.org) (CC BY-SA). Het dashboard noemt de bron en linkt naar het artikel.
 
 Deze gegevens zijn voor eigen gebruik. Zet ze niet online, en laat ze dus ook weg uit een pull request.

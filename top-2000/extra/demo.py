@@ -10,6 +10,8 @@ C = "Nacht Regen Zomer Haven Brief Trein Spiegel Maan Straat Horizon Kamer Rivie
 D = "aan Zee|zonder Jou|in September|van Glas|om Middernacht|voor Later|zonder Einde|in de Verte|van Gisteren|op Zondag".split("|")
 ART = ["De %s %s" % (a, b) for a in A for b in B]
 VERHAAL = "Dit is een voorbeeldtekst. In het echte dashboard staat hier een kort verhaal over het nummer of de artiest, met Wikipedia als bron."
+FEIT = "Dit is een voorbeeldtekst. In het echte dashboard staat hier een weetje over het nummer."
+ARTFEIT = "Dit is een voorbeeldtekst. In het echte dashboard staat hier een weetje over de artiest."
 
 
 def maak(hoes=""):
@@ -35,7 +37,7 @@ def maak(hoes=""):
                 p = max(1, min(2000, p + random.randint(-1, 1) * random.randint(0, 20 + p // 9)))
             jaren.insert(0, [j, p])
         rijen.append([nr, stand, a, t, start + (2000 - nr) * 295, hoes % nr if hoes else "", "/"])
-        extra[str(nr)] = {"jaren": jaren, "uit": uit, "verhaal": VERHAAL, "over": "nummer"}
+        extra[str(nr)] = {"jaren": jaren, "uit": uit, "verhaal": VERHAAL, "over": "nummer", "feit": FEIT, "artfeit": ARTFEIT, "v": 2}
     return {"jaar": jaar, "lijst": rijen}, {"jaar": jaar, "nrs": extra}
 
 
