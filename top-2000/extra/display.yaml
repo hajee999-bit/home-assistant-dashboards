@@ -8,7 +8,7 @@ shell_command:
 automation:
   - id: top2000_radio_starten
     alias: Top 2000-titels voor het display
-    description: Houdt van 25 t/m 31 december het doorgeefluik aan dat de plaats voor de titel van NPO Radio 2 zet. Speelt zelf niets af.
+    description: Houdt van 25 t/m 31 december het doorgeefluik aan dat de plaats voor de titel van NPO Radio 2 zet en de artiest erachter. Speelt zelf niets af.
     mode: single
     triggers:
       - trigger: homeassistant

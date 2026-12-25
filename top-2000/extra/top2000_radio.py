@@ -1,9 +1,10 @@
 """Top 2000-plaats op het display van je versterker of luidspreker.
-Geeft NPO Radio 2 ongewijzigd door, maar zet de plaats voor de titel: "Nirvana - #1836 -3 Something In The Way".
+Geeft NPO Radio 2 ongewijzigd door, maar zet de plaats voor de titel en de artiest erachter:
+"Nirvana - #1836 -3 Something In The Way - Nirvana".
 Music Assistant stuurt die titel door naar de speler. Alleen bereikbaar op Home Assistant zelf.
 python3 top2000_radio.py        doorgeefluik starten (stopt meteen als het al draait)
 python3 top2000_radio.py uri    geeft het adres om af te spelen: het doorgeefluik, of de gewone zender als dat niet antwoordt"""
-import json, os, re, socket, sys, threading, time, urllib.request
+import json, os, re, socket, subprocess, sys, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HIER = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HIER)
@@ -14,6 +15,7 @@ POORT = 8127
 STAP = 16000
 luisteraars = 0
 slot = threading.Lock()
+VERSIE = str(os.path.getmtime(__file__))
 
 
 def met_plaats(titel):
@@ -22,7 +24,7 @@ def met_plaats(titel):
         r = T.zoek(titel, d["lijst"]) if d["jaar"] == time.localtime().tm_year else None
         if r:
             a, t = re.split(r"\s+[-–]\s+", titel, maxsplit=1)
-            return "%s - #%d %s %s" % (a, r[0], "(-)" if r[1] == "-" else r[1], t)
+            return "%s - #%d %s %s - %s" % (a, r[0], "(-)" if r[1] == "-" else r[1], t, a)
     except Exception as e:
         print("plaats", e, flush=True)
     return titel
@@ -50,7 +52,7 @@ class Luik(BaseHTTPRequestHandler):
     def do_GET(self):
         global luisteraars
         if self.path == "/gezond":
-            self.send_response(200); self.end_headers(); self.wfile.write(b"ok"); return
+            self.send_response(200); self.end_headers(); self.wfile.write(VERSIE.encode()); return
         icy = self.headers.get("Icy-MetaData") == "1"
         with slot:
             luisteraars += 1
@@ -122,10 +124,22 @@ def opruimen(srv, m0):
 if __name__ == "__main__":
     if sys.argv[1:] == ["uri"]:
         u = "http://127.0.0.1:%d/top2000.mp3" % POORT
-        try:
-            goed = urllib.request.urlopen("http://127.0.0.1:%d/gezond" % POORT, timeout=3).read() == b"ok"
-        except Exception:
-            goed = False
+
+        def draait():
+            try:
+                return urllib.request.urlopen("http://127.0.0.1:%d/gezond" % POORT, timeout=3).read().decode()
+            except Exception:
+                return ""
+        if draait() != VERSIE:  # draait niet of is een oude versie: nu vervangen, het afspelen begint toch opnieuw
+            subprocess.run(["pkill", "-f", r"top2000_radio\.py$"])
+            time.sleep(0.5)
+            with open(os.path.join(HIER, "top2000_radio.log"), "a") as log:
+                subprocess.Popen([sys.executable, os.path.abspath(__file__)], stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+            for _ in range(20):
+                time.sleep(0.25)
+                if draait():
+                    break
+        goed = bool(draait())
         print(json.dumps({"uri": u if goed else BRON}))
         sys.exit()
     try:

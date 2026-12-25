@@ -82,8 +82,9 @@ Klaar. Vanaf 25 december haalt Home Assistant de lijst zelf op, elk jaar opnieuw
 
 ### Bijwerken naar een nieuwere versie
 
-1. Vervang `top2000.py` en `top2000-card.js` door de nieuwe bestanden.
-2. Verander bij **Bronnen** de URL in `/local/top2000/top2000-card.js?v=2`, en verhoog dat getal bij elke volgende versie. Anders blijft je browser de oude kaart tonen.
+1. Vervang `top2000.py` en `top2000-card.js` door de nieuwe bestanden. Gebruik je het display, vervang dan ook `top2000_radio.py`.
+2. Vervang `config/packages/top2000.yaml` door de nieuwe `package.yaml`, vul je speler weer in (stap 3) en herstart Home Assistant.
+3. Verander bij **Bronnen** de URL in `/local/top2000/top2000-card.js?v=2`, en verhoog dat getal bij elke volgende versie. Anders blijft je browser de oude kaart tonen.
 
 De lijst die al binnen is blijft staan. Van 25 tot en met 31 december worden de verhalen en weetjes daarna vanzelf op de achtergrond ververst.
 
@@ -100,7 +101,7 @@ Gooi daarna `top2000.json` en `top2000_extra.json` uit `config/top2000` weg, and
 ## Extra's
 
 - **Tegel op een ander dashboard:** [`extra/tegel.yaml`](extra/tegel.yaml) is alleen te zien als de Top 2000 speelt en opent bij een tik dit dashboard. Voeg een kaart toe, kies onderaan **Handmatig** en plak de inhoud.
-- **De plaats op het display van je versterker:** [`extra/top2000_radio.py`](extra/top2000_radio.py) geeft NPO Radio 2 door en zet de plaats voor de titel, bijvoorbeeld `#834 +203`. Dit werkt met Music Assistant op hetzelfde apparaat als Home Assistant. De uitleg staat bovenin [`extra/display.yaml`](extra/display.yaml).
+- **De plaats op het display van je versterker:** [`extra/top2000_radio.py`](extra/top2000_radio.py) geeft NPO Radio 2 door en zet de plaats voor de titel en de artiest erachter, bijvoorbeeld `#834 +203 Haven zonder Jou - De Blauwe Vuurtorens`. Dit werkt met Music Assistant op hetzelfde apparaat als Home Assistant. De uitleg staat bovenin [`extra/display.yaml`](extra/display.yaml).
 
 ## Aanpassen
 

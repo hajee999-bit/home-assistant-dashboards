@@ -24,10 +24,11 @@ template:
       - variables:
           speler: media_player.mijn_radio
           # Sommige spelers geven "Artiest - Nummer" als titel, andere zetten de artiest apart.
+          # De laatste regel haalt de plaats en de extra artiest van top2000_radio.py er weer uit.
           ruw: "{{ state_attr(speler, 'media_title') or '' }}"
           titel: >-
-            {{ (ruw if ' - ' in ruw else (state_attr(speler, 'media_artist') or '') ~ ' - ' ~ ruw)
-               | regex_replace(' #[0-9]+ [^ ]+ ', ' ') }}
+            {{ (ruw if ' - ' in ruw and ruw[:1] != '#' else (state_attr(speler, 'media_artist') or '') ~ ' - ' ~ ruw)
+               | regex_replace('^(.*?) - #[0-9]+ [^ ]+ (.*?)( - \\1)?$', '\\1 - \\2') }}
       - if:
           - condition: state
             entity_id: binary_sensor.top2000_periode
