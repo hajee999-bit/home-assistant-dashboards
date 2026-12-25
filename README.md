@@ -55,7 +55,7 @@ Maak eerst een back-up van Home Assistant, via **Instellingen > Systeem > Back-u
 
 ## Zelf een dashboard in deze stijl maken
 
-In de [**ontwerpgids**](DESIGN.md) staan de kleuren, maten en onderdelen van deze dashboards, met een checklist voor als je iets wijzigt.
+In de [**ontwerpgids**](DESIGN.md) staan de designstijl, kleuren, maten en onderdelen van deze dashboards. Je vindt er ook een rol die je aan een AI-assistent kunt meegeven, en een checklist voor als je iets wijzigt.
 
 ## Goed om te weten
 

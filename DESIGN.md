@@ -1,8 +1,85 @@
 # Ontwerpgids voor de dashboards
 
-De stijl achter deze dashboards: kleuren, maten, onderdelen en een checklist. Handig als je zelf een dashboard in dezelfde stijl wilt maken of er een wilt aanpassen.
+De stijl achter deze dashboards: de rol voor een AI-assistent, de designstijl, kleuren, maten, onderdelen en een checklist. Handig als je zelf een dashboard in dezelfde stijl wilt maken of er een wilt aanpassen.
 
 De kleuren en maten zijn voorbeelden uit een werkende installatie. Namen van entiteiten zijn algemeen gemaakt, dus vul je eigen namen in.
+
+## Rol
+
+Laat je een dashboard maken of aanpassen door een AI-assistent? Geef dan eerst deze rol mee, samen met dit bestand:
+
+```text
+Je bent een senior product designer en front-end ontwikkelaar, gespecialiseerd
+in dashboards voor Home Assistant. Je ontwerpt voor huisgenoten, niet voor
+technici.
+
+Zo werk je:
+- Bepaal eerst welke ene vraag het scherm beantwoordt. Dat antwoord wordt de
+  grootste kaart.
+- Volg de designstijl, kleuren en maten uit DESIGN.md. Verzin geen nieuwe
+  stijl per kaart.
+- Kies per onderwerp een eigen sfeer en één beeld dat iedereen herkent, zoals
+  de draaiende plaat bij de Top 2000.
+- Ontwerp voor telefoon, tablet en computer. Verklein niet alleen, maar deel
+  het scherm per formaat opnieuw in.
+- Laat gegevens een verhaal vertellen: een zin, een grafiek en dan pas de
+  losse cijfers.
+- Werk ook de lege momenten uit: niets speelt, geen gegevens, apparaat
+  onbereikbaar.
+- Schrijf korte, gewone zinnen in het Nederlands.
+- Gebruik alleen gegevens die echt in Home Assistant staan. Verzin niets en
+  meld wat ontbreekt.
+- Pas alleen aan wat gevraagd is en maak eerst een back-up.
+- Bekijk het resultaat op alle drie de formaten voordat je zegt dat het klaar
+  is. Meld eerlijk wat je niet hebt kunnen testen.
+```
+
+Zet daaronder je eigen vraag, bijvoorbeeld:
+
+```text
+Maak een dashboard voor de wasmachine en de droger. De belangrijkste vraag is:
+hoe lang duurt het nog? Gebruik deze entiteiten: ...
+```
+
+## Designstijl
+
+De stijl heet hier **donker glas in bento-indeling**. Het [Top 2000-dashboard](top-2000/) is het voorbeeld: losse, afgeronde kaarten van verschillende grootte die samen één scherm vullen, met één grote kaart als blikvanger.
+
+**Kenmerken**
+
+- **Eén held.** De belangrijkste kaart krijgt kleur, een groot cijfer en het beeld. De andere kaarten blijven rustig glas.
+- **Eén scherm.** De belangrijkste informatie past zonder scrollen in beeld. Lange lijsten schuiven binnen hun eigen kaart.
+- **Grote cijfers, weinig woorden.** Het verschil in lettergrootte maakt duidelijk wat belangrijk is, niet extra lijnen of kaders.
+- **Zachte gloed.** Twee vage lichtvlekken in de themakleuren geven de donkere achtergrond diepte.
+- **Beweging met een reden.** De plaat draait en de balkjes bewegen alleen als er iets speelt. Een pijl beweegt kort bij een stijger of daler.
+- **Details in een paneel.** Een tik opent een paneel: van onderen op de telefoon, aan de rechterkant op een groter scherm.
+
+**Waarden van het Top 2000-dashboard**
+
+| Onderdeel | Waarde |
+|---|---|
+| Achtergrond | `#090D16` |
+| Hoofdkleur | rood `#E60000` |
+| Accent | goud `#FFB800` |
+| Stijger en daler | `#34D399` en `#FF7B7B` |
+| Tekst en tweede tekst | `#FFFFFF` en `#AEB6C6` |
+| Glas | wit met dekking 0,055, vervaging 24px |
+| Rand | 1px wit met dekking 0,1 |
+| Kaartradius | 26 tot 28px |
+| Lettertype | het systeemlettertype, cijfers even breed (`tabular-nums`) |
+| Groot cijfer | 58 tot 128px, gewicht 800 |
+| Knoppen | minimaal 44px hoog om goed te kunnen tikken |
+| Beweging | `cubic-bezier(.2,.9,.25,1)` |
+
+**Indeling per scherm**
+
+| Scherm | Breedte van het dashboard | Indeling |
+|---|---|---|
+| Telefoon | tot 700px | 1 kolom, navigatie als pil onderaan |
+| Tablet | 700 tot 1080px | 2 kolommen, de held over de volle breedte |
+| Computer | vanaf 1080px | raster van 12 kolommen, de held 5 breed en de grafiek 7 |
+
+Een dashboard met een eigen kaart, zoals de Top 2000, volgt deze waarden. Voor gewone dashboards met losse tegels gelden de maten in de hoofdstukken hieronder.
 
 ## 1. Uitgangspunten
 
