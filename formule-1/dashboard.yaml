@@ -1,0 +1,1639 @@
+# Formule 1-dashboard voor Home Assistant
+# Nodig: F1 Sensor (Nicxe/f1_sensor), button-card, het thema en het package uit deze map. Zie README.md.
+# Installeren: nieuw dashboard > potlood > drie puntjes > Tekstbewerker, en dit bestand erin plakken.
+button_card_templates:
+  f1_race:
+    show_name: false
+    show_icon: false
+    show_state: false
+    show_label: false
+    grid_options:
+      columns: full
+      rows: auto
+    styles:
+      card:
+      - padding: '0'
+      - border-radius: 12px
+      - border: |-
+          [[[
+          const N = (hass.states['sensor.f1_next_race'] || { attributes: {} }).attributes;
+          const cs = (hass.states['sensor.f1_current_season'] || { attributes: {} }).attributes;
+          const races = cs.races || [];
+          const nx = String(N.season) === String(cs.season) ? Number(N.round) : 0;
+          const nrs = races.map((x) => Number(x.round));
+          const last = nx || nrs.length + 1;
+          const order = nrs
+            .filter((x) => x < last)
+            .reverse()
+            .concat(nrs.filter((x) => x > last));
+          const R = variables.i ? order[variables.i - 1] || -1 : 0;
+          const sel = Number(states['input_number.f1_gekozen_ronde'].state);
+          return sel === R ? '1px solid #E10600' : '1px solid rgba(255,255,255,.07)';
+          ]]]
+      - background: |-
+          [[[
+          const N = (hass.states['sensor.f1_next_race'] || { attributes: {} }).attributes;
+          const cs = (hass.states['sensor.f1_current_season'] || { attributes: {} }).attributes;
+          const races = cs.races || [];
+          const nx = String(N.season) === String(cs.season) ? Number(N.round) : 0;
+          const nrs = races.map((x) => Number(x.round));
+          const last = nx || nrs.length + 1;
+          const order = nrs
+            .filter((x) => x < last)
+            .reverse()
+            .concat(nrs.filter((x) => x > last));
+          const R = variables.i ? order[variables.i - 1] || -1 : 0;
+          const sel = Number(states['input_number.f1_gekozen_ronde'].state);
+          return sel === R ? 'linear-gradient(160deg, rgba(225,6,0,.55), rgba(120,0,0,.45))' : 'rgba(255,255,255,.04)';
+          ]]]
+      - width: 76px
+      - transition: transform .2s
+      - display: |-
+          [[[
+          const N = (hass.states['sensor.f1_next_race'] || { attributes: {} }).attributes;
+          const cs = (hass.states['sensor.f1_current_season'] || { attributes: {} }).attributes;
+          const races = cs.races || [];
+          const nx = String(N.season) === String(cs.season) ? Number(N.round) : 0;
+          const nrs = races.map((x) => Number(x.round));
+          const last = nx || nrs.length + 1;
+          const order = nrs
+            .filter((x) => x < last)
+            .reverse()
+            .concat(nrs.filter((x) => x > last));
+          const R = variables.i ? order[variables.i - 1] || -1 : 0;
+          return R < 0 ? 'none' : 'block';
+          ]]]
+      grid:
+      - grid-template-areas: '"c"'
+      - grid-template-columns: 1fr
+      - grid-template-rows: auto
+      custom_fields:
+        c:
+        - width: 100%
+        - display: block
+        - white-space: normal
+        - text-align: left
+        - padding: 8px 4px
+        - box-sizing: border-box
+        - justify-self: stretch
+        - align-self: start
+    custom_fields:
+      c: |-
+        [[[
+        const s = (e) => (hass.states[e] ? hass.states[e].state : 'unknown');
+        const a = (e, k) => (hass.states[e] ? hass.states[e].attributes[k] : undefined);
+        const lbl = (x) =>
+          `<div style="font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--secondary-text-color);text-transform:uppercase">${x}</div>`;
+        const f1d = (v) => (v === undefined || v === null || isNaN(Number(v)) ? '–' : Number(v).toFixed(1).replace('.', ','));
+        const TEAM = {
+          mercedes: '#00D7B6',
+          ferrari: '#ED1131',
+          red_bull: '#4781D7',
+          mclaren: '#F47600',
+          rb: '#6C98FF',
+          alpine: '#00A1E8',
+          haas: '#B6BABD',
+          audi: '#FF2D2D',
+          sauber: '#52E252',
+          williams: '#1868DB',
+          aston_martin: '#229971',
+          cadillac: '#D9D9D9',
+        };
+        const tc = (id) => TEAM[id] || '#888';
+        const DS = (hass.states['sensor.f1_driver_standings'] || { attributes: {} }).attributes.driver_standings || [];
+        const teamOf = {};
+        DS.forEach((r) => {
+          teamOf[r.Driver.code] = (r.Constructors || [{}])[0].constructorId;
+        });
+        const dcol = (code) => tc(teamOf[code]);
+        const DL = (hass.states['sensor.f1_driver_list'] || { attributes: {} }).attributes.drivers || [];
+        const shot = (code) => {
+          const d = DL.find((x) => [x.tla, x.name_acronym, x.code, x.abbreviation].includes(code));
+          return d ? d.headshot_large || d.headshot_small || d.headshot_url : '';
+        };
+        const SR = (hass.states['sensor.f1_season_results'] || { attributes: {} }).attributes.races || [];
+        const N = (hass.states['sensor.f1_next_race'] || { attributes: {} }).attributes;
+        const cs = (hass.states['sensor.f1_current_season'] || { attributes: {} }).attributes;
+        const races = cs.races || [];
+        const nx = String(N.season) === String(cs.season) ? Number(N.round) : 0;
+        const nrs = races.map((x) => Number(x.round));
+        const last = nx || nrs.length + 1;
+        const order = nrs
+          .filter((x) => x < last)
+          .reverse()
+          .concat(nrs.filter((x) => x > last));
+        const R = variables.i ? order[variables.i - 1] || -1 : 0;
+        if (R < 0) return '';
+        const r = R
+          ? races.find((x) => Number(x.round) === R) || {}
+          : { raceName: N.race_name, country_flag_url: N.country_flag_url, date: N.race_start_utc || N.race_date };
+        const res = SR.find((x) => Number(x.round) === R);
+        const w = res && res.results && res.results[0];
+        const sel = Number(s('input_number.f1_gekozen_ronde'));
+        const active = sel === R;
+        return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div style="font-size:9px;font-weight:900;color:${active ? '#fff' : 'var(--secondary-text-color)'}">${R ? 'R' + R : 'VOLGENDE'}</div>${r.country_flag_url ? `<img src="${r.country_flag_url}" style="width:30px;border-radius:3px">` : ''}<div style="font-size:9px;font-weight:700;text-align:center;line-height:1.1;height:20px;overflow:hidden">${(r.raceName || '').replace(' Grand Prix', '')}</div><div style="font-size:11px;font-weight:900;color:${w ? dcol(w.driver.code) : '#fff'}">${w ? w.driver.code : new Date(r.date || Date.now()).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })}</div></div>`;
+        ]]]
+    tap_action:
+      action: perform-action
+      perform_action: input_number.set_value
+      target:
+        entity_id: input_number.f1_gekozen_ronde
+      data:
+        value: |-
+          [[[
+          const N = (hass.states['sensor.f1_next_race'] || { attributes: {} }).attributes;
+          const cs = (hass.states['sensor.f1_current_season'] || { attributes: {} }).attributes;
+          const races = cs.races || [];
+          const nx = String(N.season) === String(cs.season) ? Number(N.round) : 0;
+          const nrs = races.map((x) => Number(x.round));
+          const last = nx || nrs.length + 1;
+          const order = nrs
+            .filter((x) => x < last)
+            .reverse()
+            .concat(nrs.filter((x) => x > last));
+          const R = variables.i ? order[variables.i - 1] || -1 : 0;
+          return R;
+          ]]]
+      haptic: light
+    hold_action:
+      action: none
+    triggers_update:
+    - input_number.f1_gekozen_ronde
+    - sensor.f1_season_results
+    - sensor.f1_current_season
+    - sensor.f1_next_race
+    variables:
+      i: 0
+views:
+- title: Formule 1
+  path: f1
+  icon: mdi:flag-checkered
+  type: sections
+  max_columns: 3
+  theme: Formule 1
+  dense_section_placement: true
+  header:
+    card:
+      type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      show_label: false
+      grid_options:
+        columns: full
+        rows: auto
+      styles:
+        card:
+        - padding: '0'
+        - border-radius: 999px
+        - border: 1px solid rgba(255,255,255,.14)
+        - background: rgba(255,255,255,.08)
+        - width: fit-content
+        - backdrop-filter: blur(10px)
+        - -webkit-backdrop-filter: blur(10px)
+        grid:
+        - grid-template-areas: '"c"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto
+        custom_fields:
+          c:
+          - width: 100%
+          - display: block
+          - white-space: normal
+          - text-align: left
+          - padding: 9px 16px
+          - box-sizing: border-box
+          - justify-self: stretch
+          - align-self: start
+      custom_fields:
+        c: |-
+          [[[
+          const s = (e) => (hass.states[e] ? hass.states[e].state : 'unknown');
+          const a = (e, k) => (hass.states[e] ? hass.states[e].attributes[k] : undefined);
+          const lbl = (x) =>
+            `<div style="font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--secondary-text-color);text-transform:uppercase">${x}</div>`;
+          const f1d = (v) => (v === undefined || v === null || isNaN(Number(v)) ? '–' : Number(v).toFixed(1).replace('.', ','));
+          return `<div style="display:flex;align-items:center;gap:8px"><ha-icon icon="mdi:chevron-left" style="--mdc-icon-size:20px;color:#E10600"></ha-icon><ha-icon icon="mdi:home-variant" style="--mdc-icon-size:18px;color:var(--primary-text-color)"></ha-icon><span style="font-size:13px;font-weight:800;color:var(--primary-text-color)">Thuis</span><span style="font-size:12px;color:var(--secondary-text-color);margin-left:4px">/ Formule 1</span></div>`;
+          ]]]
+      tap_action:
+        action: navigate
+        navigation_path: /lovelace
+        haptic: light
+      hold_action:
+        action: none
+    layout: start
+    badges_position: bottom
+  sections:
+  - type: grid
+    column_span: 3
+    cards:
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      show_label: false
+      grid_options:
+        columns: full
+        rows: auto
+      styles:
+        card:
+        - padding: '0'
+        - border-radius: 20px
+        - border: 1px solid rgba(255,255,255,.12)
+        - background: linear-gradient(160deg, rgba(34,34,42,.80) 0%, rgba(14,14,18,.86) 100%)
+        - overflow-x: auto
+        - padding: 0 10px 10px 10px
+        grid:
+        - grid-template-areas: '"c c c c c c c c c c c c c c c c c c c c c c c c c" "r0 r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 r11 r12 r13 r14 r15 r16 r17 r18 r19 r20 r21 r22 r23 r24"'
+        - grid-template-columns: repeat(25, 80px)
+        - grid-template-rows: auto auto
+        - column-gap: 6px
+        - row-gap: 4px
+        custom_fields:
+          c:
+          - justify-self: start
+          - padding: 12px 4px 2px
+          - white-space: nowrap
+          r0:
+          - width: 78px
+          r1:
+          - width: 78px
+          r2:
+          - width: 78px
+          r3:
+          - width: 78px
+          r4:
+          - width: 78px
+          r5:
+          - width: 78px
+          r6:
+          - width: 78px
+          r7:
+          - width: 78px
+          r8:
+          - width: 78px
+          r9:
+          - width: 78px
+          r10:
+          - width: 78px
+          r11:
+          - width: 78px
+          r12:
+          - width: 78px
+          r13:
+          - width: 78px
+          r14:
+          - width: 78px
+          r15:
+          - width: 78px
+          r16:
+          - width: 78px
+          r17:
+          - width: 78px
+          r18:
+          - width: 78px
+          r19:
+          - width: 78px
+          r20:
+          - width: 78px
+          r21:
+          - width: 78px
+          r22:
+          - width: 78px
+          r23:
+          - width: 78px
+          r24:
+          - width: 78px
+      custom_fields:
+        c: |-
+          [[[
+          const s = (e) => (hass.states[e] ? hass.states[e].state : 'unknown');
+          const a = (e, k) => (hass.states[e] ? hass.states[e].attributes[k] : undefined);
+          const lbl = (x) =>
+            `<div style="font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--secondary-text-color);text-transform:uppercase">${x}</div>`;
+          const f1d = (v) => (v === undefined || v === null || isNaN(Number(v)) ? '–' : Number(v).toFixed(1).replace('.', ','));
+          return `${lbl('Kalender ' + (a('sensor.f1_current_season', 'season') || '') + ' · tik op een race')}`;
+          ]]]
+        r0:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 0
+        r1:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 1
+        r2:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 2
+        r3:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 3
+        r4:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 4
+        r5:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 5
+        r6:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 6
+        r7:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 7
+        r8:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 8
+        r9:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 9
+        r10:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 10
+        r11:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 11
+        r12:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 12
+        r13:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 13
+        r14:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 14
+        r15:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 15
+        r16:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 16
+        r17:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 17
+        r18:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 18
+        r19:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 19
+        r20:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 20
+        r21:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 21
+        r22:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 22
+        r23:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 23
+        r24:
+          card:
+            type: custom:button-card
+            template: f1_race
+            variables:
+              i: 24
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      triggers_update:
+      - sensor.f1_current_season
+  - type: grid
+    cards:
+    - type: heading
+      heading: RACE 🏁
+      icon: mdi:flag-checkered
+      heading_style: title
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      show_label: false
+      grid_options:
+        columns: full
+        rows: auto
+      styles:
+        card:
+        - padding: '0'
+        - border-radius: 20px
+        - border: 1px solid rgba(255,255,255,.12)
+        - background: 'radial-gradient(120% 90% at 0% 0%, #E1060040 0%, rgba(0,0,0,0) 55%), linear-gradient(160deg, rgba(34,34,42,.80) 0%, rgba(14,14,18,.86) 100%)'
+        grid:
+        - grid-template-areas: '"c"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto
+        custom_fields:
+          c:
+          - width: 100%
+          - display: block
+          - white-space: normal
+          - text-align: left
+          - padding: 18px
+          - box-sizing: border-box
+          - justify-self: stretch
+          - align-self: start
+      custom_fields:
+        c: |-
+          [[[
+          const s = (e) => (hass.states[e] ? hass.states[e].state : 'unknown');
+          const a = (e, k) => (hass.states[e] ? hass.states[e].attributes[k] : undefined);
+          const lbl = (x) =>
+            `<div style="font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--secondary-text-color);text-transform:uppercase">${x}</div>`;
+          const f1d = (v) => (v === undefined || v === null || isNaN(Number(v)) ? '–' : Number(v).toFixed(1).replace('.', ','));
+          const TEAM = {
+            mercedes: '#00D7B6',
+            ferrari: '#ED1131',
+            red_bull: '#4781D7',
+            mclaren: '#F47600',
+            rb: '#6C98FF',
+            alpine: '#00A1E8',
+            haas: '#B6BABD',
+            audi: '#FF2D2D',
+            sauber: '#52E252',
+            williams: '#1868DB',
+            aston_martin: '#229971',
+            cadillac: '#D9D9D9',
+          };
+          const tc = (id) => TEAM[id] || '#888';
+          const A = hass.states['sensor.f1_next_race'] ? hass.states['sensor.f1_next_race'].attributes : {};
+          const races = (hass.states['sensor.f1_current_season'] || { attributes: {} }).attributes.races || [];
+          const now = new Date();
+          const start = new Date(A.race_start_utc);
+          const ms = start - now;
+          const dd = Math.floor(ms / 864e5),
+            hh = Math.floor((ms % 864e5) / 36e5),
+            mi = Math.floor((ms % 36e5) / 6e4);
+          const cd = ms > 0 ? (dd > 0 ? `${dd}d ${hh}u ${mi}m` : `${hh}u ${mi}m`) : ms > -2 * 36e5 ? 'NU BEZIG' : 'Afgelopen';
+          const S = [
+            ['VT1', A.first_practice_start_utc],
+            ['VT2', A.second_practice_start_utc],
+            ['VT3', A.third_practice_start_utc],
+            ['Sprint kwal.', A.sprint_qualifying_start_utc],
+            ['Sprint', A.sprint_start_utc],
+            ['Kwalificatie', A.qualifying_start_utc],
+            ['Race', A.race_start_utc],
+          ].filter((x) => x[1]);
+          const nxt = S.find((x) => new Date(x[1]) > new Date(now - 60 * 6e4));
+          const fmt = (d) => new Date(d).toLocaleString('nl-NL', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+          const rows = S.map(([n, d]) => {
+            const past = new Date(d) < new Date(now - 60 * 6e4);
+            const isN = nxt && nxt[0] === n;
+            return `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:10px;  background:${isN ? '#E1060033' : 'rgba(255,255,255,.04)'};border:1px solid ${isN ? '#E10600aa' : 'rgba(255,255,255,.06)'};opacity:${past ? 0.45 : 1}">  <span style="font-size:13px;font-weight:800">${past ? '✓ ' : ''}${n}</span><span style="font-size:13px;font-weight:700;color:var(--secondary-text-color)">${fmt(d)}</span></div>`;
+          }).join('');
+          const W = (hass.states['sensor.f1_weather'] || { attributes: {} }).attributes;
+          const dw = A.defending_winner || {};
+          const stat = (l, v) =>
+            `<div style="flex:1 1 90px;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)">${lbl(l)}<div style="font-size:15px;font-weight:900;margin-top:2px">${v}</div></div>`;
+          return `<div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:center">${lbl('Ronde ' + A.round + ' van ' + (races.length || '?') + ' · ' + A.season)}<div style="font-size:10px;font-weight:900;letter-spacing:.1em;padding:4px 10px;border-radius:999px;background:#E10600;color:#fff">${(hass.states['binary_sensor.f1_race_week'] || {}).state === 'on' ? 'RACEWEEK' : 'VOLGENDE RACE'}</div></div><div style="display:flex;align-items:center;gap:12px">${A.country_flag_url ? `<img src="${A.country_flag_url}" style="width:44px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.5)">` : ''}<div><div style="font-size:clamp(22px,2.4vw,30px);font-weight:900;line-height:1.05">${(A.race_name || '').replace('Grand Prix', 'GP')}</div><div style="font-size:12px;color:var(--secondary-text-color)">${A.circuit_name} · ${A.circuit_locality}</div></div></div><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${A.circuit_outline_url ? `<img src="${A.circuit_outline_url}" style="flex:1 1 160px;max-width:230px;min-width:140px;filter:drop-shadow(0 0 10px rgba(225,6,0,.55))">` : ''}<div style="flex:1 1 150px">${lbl('Start race')}<div style="font-size:clamp(28px,3vw,38px);font-weight:900;line-height:1.05;color:#E10600">${cd}</div><div style="font-size:12px;color:var(--secondary-text-color);margin-top:2px">${fmt(A.race_start_utc)} · ${A.scheduled_laps || '?'} ronden</div></div></div><div style="display:flex;flex-direction:column;gap:6px">${rows}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${stat('Baan nu', f1d(W.current_temperature) + '° · ' + (W.current_wind_speed !== undefined ? Math.round(W.current_wind_speed * 3.6) + ' km/u' : ''))}${stat('Regen race', (W.race_precipitation_probability !== undefined ? W.race_precipitation_probability : W.current_precipitation_probability || 0) + '%')}${stat('Winnaar ' + (dw.season || 'vorig jaar'), dw.driver_code || '–')}${stat('Pole → winst', (A.pole_to_win_conversion_last_5 ?? '–') + '%')}${stat('Uitvallers', (A.dnf_rate_last_5 ?? '–') + '%')}${stat('Races hier', A.races_held_here || '–')}</div></div>`;
+          ]]]
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      entity: sensor.f1_next_race
+      triggers_update:
+      - sensor.f1_next_race
+      - sensor.f1_track_time
+      - sensor.f1_weather
+      - binary_sensor.f1_race_week
+      visibility:
+      - condition: numeric_state
+        entity: input_number.f1_gekozen_ronde
+        below: 0.5
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      show_label: false
+      grid_options:
+        columns: full
+        rows: auto
+      styles:
+        card:
+        - padding: '0'
+        - border-radius: 20px
+        - border: 1px solid rgba(255,255,255,.12)
+        - background: linear-gradient(160deg, rgba(34,34,42,.80) 0%, rgba(14,14,18,.86) 100%)
+        grid:
+        - grid-template-areas: '"c"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto
+        custom_fields:
+          c:
+          - width: 100%
+          - display: block
+          - white-space: normal
+          - text-align: left
+          - padding: 18px
+          - box-sizing: border-box
+          - justify-self: stretch
+          - align-self: start
+      custom_fields:
+        c: |-
+          [[[
+          const s = (e) => (hass.states[e] ? hass.states[e].state : 'unknown');
+          const a = (e, k) => (hass.states[e] ? hass.states[e].attributes[k] : undefined);
+          const lbl = (x) =>
+            `<div style="font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--secondary-text-color);text-transform:uppercase">${x}</div>`;
+          const f1d = (v) => (v === undefined || v === null || isNaN(Number(v)) ? '–' : Number(v).toFixed(1).replace('.', ','));
+          const live = !['unavailable', 'unknown'].includes(s('sensor.f1_session_status'));
+          const A = hass.states['sensor.f1_next_race'] ? hass.states['sensor.f1_next_race'].attributes : {};
+          const S = [
+            ['VT1', A.first_practice_start_utc],
+            ['VT2', A.second_practice_start_utc],
+            ['VT3', A.third_practice_start_utc],
+            ['Sprint kwal.', A.sprint_qualifying_start_utc],
+            ['Sprint', A.sprint_start_utc],
+            ['Kwalificatie', A.qualifying_start_utc],
+            ['Race', A.race_start_utc],
+          ].filter((x) => x[1]);
+          const nx = S.find((x) => new Date(x[1]) > new Date());
+          const ts = s('sensor.f1_track_status');
+          const sc = s('binary_sensor.f1_safety_car') === 'on';
+          const flag = {
+            CLEAR: ['#2ECC71', 'Groen'],
+            YELLOW: ['#F1C40F', 'Geel'],
+            VSC: ['#F1C40F', 'VSC'],
+            SC: ['#F39C12', 'Safety car'],
+            RED: ['#E10600', 'Rood'],
+          }[String(ts).toUpperCase()] || ['#888', ts];
+          const p = (i) => s('sensor.f1_top_three_p' + i);
+          const box = (l, v, c) =>
+            `<div style="flex:1 1 90px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)">${lbl(l)}<div style="font-size:16px;font-weight:900;margin-top:2px;color:${c || 'inherit'}">${v}</div></div>`;
+          if (!live)
+            return `<div style="display:flex;flex-direction:column;gap:8px">${lbl('Live sessie')}<div style="font-size:18px;font-weight:900">Geen sessie bezig</div><div style="font-size:12px;color:var(--secondary-text-color)">${nx ? 'Volgende: ' + nx[0] + ' · ' + new Date(nx[1]).toLocaleString('nl-NL', { weekday: 'long', hour: '2-digit', minute: '2-digit' }) : 'Seizoen afgelopen'}</div><div style="font-size:11px;color:var(--secondary-text-color)">Tijdens een sessie verschijnen hier vlag, safety car, top 3, ronden en resterende tijd.</div></div>`;
+          return `<div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center">${lbl('Live · ' + s('sensor.f1_current_session'))}<div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;color:#fff"><span style="width:8px;height:8px;border-radius:50%;background:#E10600;animation:blink 1s infinite"></span>LIVE</div></div><div style="display:flex;gap:8px;flex-wrap:wrap">${box('Vlag', flag[1], flag[0])}${box('Safety car', sc ? 'JA' : 'Nee', sc ? '#F39C12' : '')}${box('Ronde', s('sensor.f1_race_lap_count'))}${box('Resterend', s('sensor.f1_session_time_remaining'))}</div><div style="display:flex;gap:8px">${[1, 2, 3].map((i) => `<div style="flex:1;text-align:center;padding:10px 6px;border-radius:12px;background:rgba(255,255,255,.06)"><div style="font-size:11px;font-weight:900;color:${['#FFD700', '#C0C0C0', '#CD7F32'][i - 1]}">P${i}</div><div style="font-size:15px;font-weight:900">${p(i)}</div></div>`).join('')}</div></div>`;
+          ]]]
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      entity: sensor.f1_session_status
+      triggers_update:
+      - sensor.f1_session_status
+      - sensor.f1_track_status
+      - binary_sensor.f1_safety_car
+      - sensor.f1_top_three_p1
+      - sensor.f1_top_three_p2
+      - sensor.f1_top_three_p3
+      - sensor.f1_race_lap_count
+      - sensor.f1_session_time_remaining
+      - sensor.f1_track_time
+      extra_styles: '@keyframes blink { 50% { opacity: .2 } }'
+      visibility:
+      - condition: numeric_state
+        entity: input_number.f1_gekozen_ronde
+        below: 0.5
+    - type: tile
+      entity: switch.f1_no_spoiler_mode
+      name: Geen spoilers
+      icon: mdi:eye-off
+      grid_options:
+        columns: full
+      features:
+      - type: toggle
+      visibility:
+      - condition: numeric_state
+        entity: input_number.f1_gekozen_ronde
+        below: 0.5
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      show_label: false
+      grid_options:
+        columns: full
+        rows: auto
+      styles:
+        card:
+        - padding: '0'
+        - border-radius: 20px
+        - border: 1px solid rgba(255,255,255,.12)
+        - background: linear-gradient(160deg, rgba(34,34,42,.80) 0%, rgba(14,14,18,.86) 100%)
+        grid:
+        - grid-template-areas: '"c"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto
+        custom_fields:
+          c:
+          - width: 100%
+          - display: block
+          - white-space: normal
+          - text-align: left
+          - padding: 14px
+          - box-sizing: border-box
+          - justify-self: stretch
+          - align-self: start
+      custom_fields:
+        c: |-
+          [[[
+          const s = (e) => (hass.states[e] ? hass.states[e].state : 'unknown');
+          const a = (e, k) => (hass.states[e] ? hass.states[e].attributes[k] : undefined);
+          const lbl = (x) =>
+            `<div style="font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--secondary-text-color);text-transform:uppercase">${x}</div>`;
+          const f1d = (v) => (v === undefined || v === null || isNaN(Number(v)) ? '–' : Number(v).toFixed(1).replace('.', ','));
+          const TEAM = {
+            mercedes: '#00D7B6',
+            ferrari: '#ED1131',
+            red_bull: '#4781D7',
+            mclaren: '#F47600',
+            rb: '#6C98FF',
+            alpine: '#00A1E8',
+            haas: '#B6BABD',
+            audi: '#FF2D2D',
+            sauber: '#52E252',
+            williams: '#1868DB',
+            aston_martin: '#229971',
+            cadillac: '#D9D9D9',
+          };
+          const tc = (id) => TEAM[id] || '#888';
+          const A = hass.states['sensor.f1_next_race'] ? hass.states['sensor.f1_next_race'].attributes : {};
+          const W = (hass.states['sensor.f1_weather'] || { attributes: {} }).attributes;
+          const row = (l, r, c) =>
+            `<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)"><span style="font-weight:800">${l}</span><span style="color:${c || 'var(--secondary-text-color)'};font-weight:700">${r}</span></div>`;
+          const winners = (A.last_5_winners || [])
+            .map((w) => row(w.season, w.driver_name + ' · ' + w.constructor_name, tc(w.constructor_id)))
+            .join('');
+          const kings = (A.top_5_driver_wins_here || [])
+            .slice(0, 3)
+            .map(
+              (w) =>
+                `<span style="font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.07)">${w.driver_code} ×${w.wins}</span>`,
+            )
+            .join('');
+          const pole = (A.last_5_poles || [])[0] || {};
+          const wx = (i, l, v) =>
+            `<div style="flex:1 1 70px;text-align:center;padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.05)"><div style="font-size:18px">${i}</div><div style="font-size:15px;font-weight:900">${v}</div><div style="font-size:9px;color:var(--secondary-text-color);font-weight:800;letter-spacing:.1em">${l}</div></div>`;
+          return `<div style="display:flex;flex-direction:column;gap:10px">${lbl('Raceweer zondag')}<div style="display:flex;gap:6px">${wx('🌡️', 'TEMP', f1d(W.race_temperature) + '°')}${wx('💨', 'WIND', W.race_wind_speed !== undefined ? Math.round(W.race_wind_speed * 3.6) + ' km/u' : '–')}${wx('🌧️', 'REGEN', (W.race_precipitation_probability ?? 0) + '%')}${wx('☁️', 'WOLKEN', (W.race_cloud_cover ?? 0) + '%')}</div>${lbl(A.circuit_name + ' · sinds ' + ((A.first_f1_race_here || {}).season || '?') + ' · ' + (A.races_held_here || '?') + ' races')}<div>${winners}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-size:11px;color:var(--secondary-text-color)">Meeste zeges:</span>${kings}</div><div style="font-size:12px;color:var(--secondary-text-color)">Pole vorig jaar: <b style="color:var(--primary-text-color)">${pole.driver_name || '–'}</b> ${pole.q3 || ''}</div></div>`;
+          ]]]
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      entity: sensor.f1_next_race
+      triggers_update:
+      - sensor.f1_next_race
+      - sensor.f1_weather
+      visibility:
+      - condition: numeric_state
+        entity: input_number.f1_gekozen_ronde
+        below: 0.5
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      show_label: false
+      grid_options:
+        columns: full
+        rows: auto
+      styles:
+        card:
+        - padding: '0'
+        - border-radius: 20px
+        - border: 1px solid rgba(255,255,255,.12)
+        - background: linear-gradient(160deg, rgba(34,34,42,.80) 0%, rgba(14,14,18,.86) 100%)
+        grid:
+        - grid-template-areas: '"c"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto
+        custom_fields:
+          c:
+          - width: 100%
+          - display: block
+          - white-space: normal
+          - text-align: left
+          - padding: 14px
+          - box-sizing: border-box
+          - justify-self: stretch
+          - align-self: start
+      custom_fields:
+        c: |-
+          [[[
+          const s = (e) => (hass.states[e] ? hass.states[e].state : 'unknown');
+          const a = (e, k) => (hass.states[e] ? hass.states[e].attributes[k] : undefined);
+          const lbl = (x) =>
+            `<div style="font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--secondary-text-color);text-transform:uppercase">${x}</div>`;
+          const f1d = (v) => (v === undefined || v === null || isNaN(Number(v)) ? '–' : Number(v).toFixed(1).replace('.', ','));
+          const D = ((hass.states['sensor.f1_fia_documents'] || { attributes: {} }).attributes.documents || [])
+            .slice()
+            .reverse()
+            .slice(0, 5);
+          return (
+            `<div style="display:flex;flex-direction:column;gap:6px">${lbl('FIA documenten')}` +
+            D.map(
+              (d) =>
+                `<a href="${d.url}" target="_blank" style="display:flex;justify-content:space-between;gap:8px;text-decoration:none;color:inherit;font-size:12px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.04)"><span style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📄 ${d.name}</span><span style="color:var(--secondary-text-color);white-space:nowrap">${new Date(d.published).toLocaleString('nl-NL', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span></a>`,
+            ).join('') +
+            `</div>`
+          );
+          ]]]
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      entity: sensor.f1_fia_documents
+      triggers_update:
+      - sensor.f1_fia_documents
+      visibility:
+      - condition: numeric_state
+        entity: input_number.f1_gekozen_ronde
+        below: 0.5
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      show_label: false
+      grid_options:
+        columns: full
+        rows: auto
+      styles:
+        card:
+        - padding: '0'
+        - border-radius: 20px
+        - border: 1px solid rgba(255,255,255,.12)
+        - background: 'radial-gradient(120% 90% at 0% 0%, #E1060035 0%, rgba(0,0,0,0) 55%), linear-gradient(160deg, rgba(34,34,42,.80) 0%, rgba(14,14,18,.86) 100%)'
+        grid:
+        - grid-template-areas: '"c"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto
+        custom_fields:
+          c:
+          - width: 100%
+          - display: block
+          - white-space: normal
+          - text-align: left
+          - padding: 16px
+          - box-sizing: border-box
+          - justify-self: stretch
+          - align-self: start
+      custom_fields:
+        c: |-
+          [[[
+          const s = (e) => (hass.states[e] ? hass.states[e].state : 'unknown');
+          const a = (e, k) => (hass.states[e] ? hass.states[e].attributes[k] : undefined);
+          const lbl = (x) =>
+            `<div style="font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--secondary-text-color);text-transform:uppercase">${x}</div>`;
+          const f1d = (v) => (v === undefined || v === null || isNaN(Number(v)) ? '–' : Number(v).toFixed(1).replace('.', ','));
+          const TEAM = {
+            mercedes: '#00D7B6',
+            ferrari: '#ED1131',
+            red_bull: '#4781D7',
+            mclaren: '#F47600',
+            rb: '#6C98FF',
+            alpine: '#00A1E8',
+            haas: '#B6BABD',
+            audi: '#FF2D2D',
+            sauber: '#52E252',
+            williams: '#1868DB',
+            aston_martin: '#229971',
+            cadillac: '#D9D9D9',
+          };
+          const tc = (id) => TEAM[id] || '#888';
+          const DS = (hass.states['sensor.f1_driver_standings'] || { attributes: {} }).attributes.driver_standings || [];
+          const teamOf = {};
+          DS.forEach((r) => {
+            teamOf[r.Driver.code] = (r.Constructors || [{}])[0].constructorId;
+          });
+          const dcol = (code) => tc(teamOf[code]);
+          const DL = (hass.states['sensor.f1_driver_list'] || { attributes: {} }).attributes.drivers || [];
+          const shot = (code) => {
+            const d = DL.find((x) => [x.tla, x.name_acronym, x.code, x.abbreviation].includes(code));
+            return d ? d.headshot_large || d.headshot_small || d.headshot_url : '';
+          };
+          const SR = (hass.states['sensor.f1_season_results'] || { attributes: {} }).attributes.races || [];
+          const R = Number(s('input_number.f1_gekozen_ronde'));
+          const races = (hass.states['sensor.f1_current_season'] || { attributes: {} }).attributes.races || [];
+          const r = races.find((x) => Number(x.round) === R) || {};
+          const res = SR.find((x) => Number(x.round) === R);
+          const SP = ((hass.states['sensor.f1_sprint_results'] || { attributes: {} }).attributes.races || []).find(
+            (x) => Number(x.round) === R,
+          );
+          if (!res)
+            return `<div>${lbl('Ronde ' + R)}<div style="font-size:20px;font-weight:900;margin-top:6px">${r.raceName || 'Onbekende race'}</div><div style="color:var(--secondary-text-color);font-size:13px;margin-top:4px">Nog niet verreden.</div></div>`;
+          const RS = res.results;
+          const pole = RS.find((x) => x.grid === '1');
+          const gain = RS.filter((x) => Number(x.grid) > 0 && /Finished|Lapped/.test(x.status))
+            .map((x) => [x, Number(x.grid) - Number(x.position)])
+            .sort((a, b) => b[1] - a[1]);
+          const dnf = RS.filter((x) => !/Finished|Lapped/.test(x.status));
+          const pod = [1, 0, 2]
+            .map((i) => RS[i])
+            .filter(Boolean)
+            .map((x) => {
+              const p = Number(x.position),
+                col = tc(x.constructor.constructorId),
+                img = shot(x.driver.code);
+              return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0">  <div style="width:${p === 1 ? 74 : 58}px;height:${p === 1 ? 74 : 58}px;border-radius:50%;border:3px solid ${col};box-shadow:0 0 16px ${col}99;background:${col}33 ${img ? 'url(' + img + ') center 10%/cover' : ''};margin-bottom:-12px;position:relative;z-index:1"></div>  <div style="width:100%;height:${{ 1: 104, 2: 84, 3: 70 }[p]}px;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg, ${col}, ${col}33);padding-top:16px;box-sizing:border-box;text-align:center">  <div style="font-size:${p === 1 ? 24 : 19}px;font-weight:900;color:#fff">${p}</div><div style="font-size:11px;font-weight:900;color:#fff">${x.driver.familyName.toUpperCase()}</div><div style="font-size:10px;color:rgba(255,255,255,.8)">${x.time || ''}</div></div></div>`;
+            })
+            .join('');
+          const rows = RS.map((x) => {
+            const d = Number(x.grid) - Number(x.position);
+            const out = !/Finished|Lapped/.test(x.status);
+            return `<div style="display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 2px;border-bottom:1px solid rgba(255,255,255,.05);opacity:${out ? 0.55 : 1}">  <span style="width:20px;text-align:right;font-weight:900">${out ? '–' : x.position}</span><span style="width:3px;height:16px;border-radius:2px;background:${tc(x.constructor.constructorId)}"></span>  <span style="flex:1;font-weight:800">${x.driver.familyName}${x.driver.code === 'VER' ? ' 🇳🇱' : ''}</span>  <span style="width:34px;text-align:right;font-weight:900;color:${d > 0 ? '#2ECC71' : d < 0 ? '#FF5E5E' : 'var(--secondary-text-color)'}">${out ? '' : d > 0 ? '▲' + d : d < 0 ? '▼' + -d : '•'}</span>  <span style="width:78px;text-align:right;color:var(--secondary-text-color)">${out ? x.status : x.status === 'Lapped' ? (Number(x.laps) < Number(RS[0].laps) ? Number(RS[0].laps) - Number(x.laps) + ' ronde' + (Number(RS[0].laps) - Number(x.laps) > 1 ? 's' : '') + ' achter' : 'gelapt') : x.time || x.status}</span><span style="width:22px;text-align:right;font-weight:900">${Number(x.points) || ''}</span></div>`;
+          }).join('');
+          const stat = (i, l, v) =>
+            `<div style="flex:1 1 110px;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)"><div style="display:flex;gap:6px;align-items:center"><span>${i}</span>${lbl(l)}</div><div style="font-size:14px;font-weight:900;margin-top:2px">${v}</div></div>`;
+          const spw = SP && SP.results && SP.results[0];
+          return `<div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:center">${lbl('Ronde ' + R + ' · ' + new Date(r.date).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' }))}<div style="font-size:10px;font-weight:900;letter-spacing:.1em;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12)">UITSLAG</div></div><div style="display:flex;align-items:center;gap:12px">${r.country_flag_url ? `<img src="${r.country_flag_url}" style="width:42px;border-radius:6px">` : ''}<div style="flex:1"><div style="font-size:clamp(20px,2.2vw,28px);font-weight:900;line-height:1.05">${(r.raceName || '').replace('Grand Prix', 'GP')}</div><div style="font-size:12px;color:var(--secondary-text-color)">${(r.Circuit || {}).circuitName || ''}</div></div>${r.circuit_outline_url ? `<img src="${r.circuit_outline_url}" style="width:110px;filter:drop-shadow(0 0 8px rgba(225,6,0,.5))">` : ''}</div><div style="display:flex;gap:8px;align-items:flex-end;padding-top:4px">${pod}</div><div style="display:flex;gap:7px;flex-wrap:wrap">${stat('⏱️', 'Pole', pole ? pole.driver.familyName : '–')}${stat('🚀', 'Grootste klimmer', gain[0] ? gain[0][0].driver.familyName + ' +' + gain[0][1] : '–')}${stat('💥', 'Uitvallers', dnf.length)}${stat('⚡', 'Sprint', spw ? spw.driver.familyName : 'geen sprint')}</div><div>${lbl('Volledige uitslag · start→finish')}<div style="margin-top:6px">${rows}</div></div></div>`;
+          ]]]
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      triggers_update:
+      - input_number.f1_gekozen_ronde
+      - sensor.f1_season_results
+      - sensor.f1_sprint_results
+      visibility:
+      - condition: numeric_state
+        entity: input_number.f1_gekozen_ronde
+        above: 0.5
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      show_label: false
+      grid_options:
+        columns: full
+        rows: auto
+      styles:
+        card:
+        - padding: '0'
+        - border-radius: 14px
+        - border: 1px solid rgba(255,255,255,.12)
+        - background: 'linear-gradient(135deg, #E10600, #7A0000)'
+        grid:
+        - grid-template-areas: '"c"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto
+        custom_fields:
+          c:
+          - width: 100%
+          - display: block
+          - white-space: normal
+          - text-align: left
+          - padding: 11px
+          - box-sizing: border-box
+          - justify-self: stretch
+          - align-self: start
+      custom_fields:
+        c: |-
+          [[[
+          const s = (e) => (hass.states[e] ? hass.states[e].state : 'unknown');
+          const a = (e, k) => (hass.states[e] ? hass.states[e].attributes[k] : undefined);
+          const lbl = (x) =>
+            `<div style="font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--secondary-text-color);text-transform:uppercase">${x}</div>`;
+          const f1d = (v) => (v === undefined || v === null || isNaN(Number(v)) ? '–' : Number(v).toFixed(1).replace('.', ','));
+          return `<div style="display:flex;align-items:center;justify-content:center;gap:8px"><ha-icon icon="mdi:fast-forward" style="--mdc-icon-size:20px;color:#fff"></ha-icon><span style="font-size:14px;font-weight:900;color:#fff">Terug naar de volgende race</span></div>`;
+          ]]]
+      tap_action:
+        action: perform-action
+        perform_action: input_number.set_value
+        target:
+          entity_id: input_number.f1_gekozen_ronde
+        data:
+          value: 0
+        haptic: light
+      hold_action:
+        action: none
+      visibility:
+      - condition: numeric_state
+        entity: input_number.f1_gekozen_ronde
+        above: 0.5
+  - type: grid
+    cards:
+    - type: heading
+      heading: WERELDKAMPIOENSCHAP 🏆
+      icon: mdi:trophy
+      heading_style: title
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      show_label: false
+      grid_options:
+        columns: full
+        rows: auto
+      styles:
+        card:
+        - padding: '0'
+        - border-radius: 20px
+        - border: 1px solid rgba(255,255,255,.12)
+        - background: radial-gradient(120% 100% at 50% 0%, rgba(255,215,0,.18) 0%, rgba(0,0,0,0) 60%), linear-gradient(160deg, rgba(34,34,42,.80) 0%, rgba(14,14,18,.86) 100%)
+        grid:
+        - grid-template-areas: '"c"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto
+        custom_fields:
+          c:
+          - width: 100%
+          - display: block
+          - white-space: normal
+          - text-align: left
+          - padding: 14px
+          - box-sizing: border-box
+          - justify-self: stretch
+          - align-self: start
+      custom_fields:
+        c: |-
+          [[[
+          const s = (e) => (hass.states[e] ? hass.states[e].state : 'unknown');
+          const a = (e, k) => (hass.states[e] ? hass.states[e].attributes[k] : undefined);
+          const lbl = (x) =>
+            `<div style="font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--secondary-text-color);text-transform:uppercase">${x}</div>`;
+          const f1d = (v) => (v === undefined || v === null || isNaN(Number(v)) ? '–' : Number(v).toFixed(1).replace('.', ','));
+          const TEAM = {
+            mercedes: '#00D7B6',
+            ferrari: '#ED1131',
+            red_bull: '#4781D7',
+            mclaren: '#F47600',
+            rb: '#6C98FF',
+            alpine: '#00A1E8',
+            haas: '#B6BABD',
+            audi: '#FF2D2D',
+            sauber: '#52E252',
+            williams: '#1868DB',
+            aston_martin: '#229971',
+            cadillac: '#D9D9D9',
+          };
+          const tc = (id) => TEAM[id] || '#888';
+          const DS = (hass.states['sensor.f1_driver_standings'] || { attributes: {} }).attributes.driver_standings || [];
+          const teamOf = {};
+          DS.forEach((r) => {
+            teamOf[r.Driver.code] = (r.Constructors || [{}])[0].constructorId;
+          });
+          const dcol = (code) => tc(teamOf[code]);
+          const DL = (hass.states['sensor.f1_driver_list'] || { attributes: {} }).attributes.drivers || [];
+          const shot = (code) => {
+            const d = DL.find((x) => [x.tla, x.name_acronym, x.code, x.abbreviation].includes(code));
+            return d ? d.headshot_large || d.headshot_small || d.headshot_url : '';
+          };
+          const SR = (hass.states['sensor.f1_season_results'] || { attributes: {} }).attributes.races || [];
+          const races = (hass.states['sensor.f1_current_season'] || { attributes: {} }).attributes.races || [];
+          const left = Math.max(0, races.length - SR.length);
+          const sprintsLeft = races.slice(SR.length).filter((r) => r.Sprint).length;
+          const maxLeft = left * 25 + sprintsLeft * 8;
+          const p = DS.slice(0, 3);
+          const gap = p.length > 1 ? Number(p[0].points) - Number(p[1].points) : 0;
+          const decided = gap > maxLeft;
+          const ord = [1, 0, 2].map((i) => p[i]).filter(Boolean);
+          const H = { 1: 150, 2: 118, 3: 100 };
+          const cols = ord
+            .map((r) => {
+              const pos = Number(r.position);
+              const code = r.Driver.code;
+              const col = dcol(code);
+              const img = shot(code);
+              return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0">  <div style="width:${pos === 1 ? 92 : 74}px;height:${pos === 1 ? 92 : 74}px;border-radius:50%;overflow:hidden;border:3px solid ${col};box-shadow:0 0 22px ${col}aa;background:${col}33 ${img ? 'url(' + img + ') center 10%/cover' : ''};margin-bottom:-14px;z-index:1;position:relative">${img ? '' : '<div style="display:flex;height:100%;align-items:center;justify-content:center;font-weight:900;font-size:22px">' + code + '</div>'}</div>  <div style="width:100%;height:${H[pos]}px;border-radius:14px 14px 6px 6px;background:linear-gradient(180deg, ${col}, ${col}33);padding-top:20px;box-sizing:border-box;text-align:center">  <div style="font-size:${pos === 1 ? 30 : 24}px;font-weight:900;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5)">${pos}</div>  <div style="font-size:13px;font-weight:900;color:#fff">${r.Driver.familyName.toUpperCase()}</div>  <div style="font-size:12px;font-weight:800;color:rgba(255,255,255,.85)">${r.points} pnt</div></div></div>`;
+            })
+            .join('');
+          const msg = decided
+            ? `🏆 <b>${p[0].Driver.givenName.split(' ')[0]} ${p[0].Driver.familyName}</b> is wereldkampioen! Voorsprong ${gap} pnt, nog maximaal ${maxLeft} te verdienen.`
+            : `⚔️ Titel nog open: ${p[0].Driver.familyName} leidt met ${gap} pnt, nog ${maxLeft} pnt te verdienen in ${left} race${left === 1 ? '' : 's'}.`;
+          return `<div style="display:flex;flex-direction:column;gap:12px">${lbl('Wereldkampioenschap ' + (DS.length ? '' : ''))}<div style="display:flex;gap:10px;align-items:flex-end;padding-top:6px">${cols}</div><div style="padding:10px 12px;border-radius:12px;background:${decided ? 'linear-gradient(90deg, rgba(255,215,0,.25), rgba(255,215,0,.05))' : 'rgba(255,255,255,.05)'};border:1px solid ${decided ? 'rgba(255,215,0,.6)' : 'rgba(255,255,255,.08)'};font-size:13px">${msg}</div></div>`;
+          ]]]
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      entity: sensor.f1_driver_standings
+      triggers_update:
+      - sensor.f1_driver_standings
+      - sensor.f1_season_results
+      - sensor.f1_driver_list
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      show_label: false
+      grid_options:
+        columns: full
+        rows: auto
+      styles:
+        card:
+        - padding: '0'
+        - border-radius: 20px
+        - border: 1px solid rgba(255,255,255,.12)
+        - background: linear-gradient(160deg, rgba(34,34,42,.80) 0%, rgba(14,14,18,.86) 100%)
+        grid:
+        - grid-template-areas: '"c"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto
+        custom_fields:
+          c:
+          - width: 100%
+          - display: block
+          - white-space: normal
+          - text-align: left
+          - padding: 14px
+          - box-sizing: border-box
+          - justify-self: stretch
+          - align-self: start
+      custom_fields:
+        c: |-
+          [[[
+          const s = (e) => (hass.states[e] ? hass.states[e].state : 'unknown');
+          const a = (e, k) => (hass.states[e] ? hass.states[e].attributes[k] : undefined);
+          const lbl = (x) =>
+            `<div style="font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--secondary-text-color);text-transform:uppercase">${x}</div>`;
+          const f1d = (v) => (v === undefined || v === null || isNaN(Number(v)) ? '–' : Number(v).toFixed(1).replace('.', ','));
+          const TEAM = {
+            mercedes: '#00D7B6',
+            ferrari: '#ED1131',
+            red_bull: '#4781D7',
+            mclaren: '#F47600',
+            rb: '#6C98FF',
+            alpine: '#00A1E8',
+            haas: '#B6BABD',
+            audi: '#FF2D2D',
+            sauber: '#52E252',
+            williams: '#1868DB',
+            aston_martin: '#229971',
+            cadillac: '#D9D9D9',
+          };
+          const tc = (id) => TEAM[id] || '#888';
+          const DS = (hass.states['sensor.f1_driver_standings'] || { attributes: {} }).attributes.driver_standings || [];
+          const teamOf = {};
+          DS.forEach((r) => {
+            teamOf[r.Driver.code] = (r.Constructors || [{}])[0].constructorId;
+          });
+          const dcol = (code) => tc(teamOf[code]);
+          const DL = (hass.states['sensor.f1_driver_list'] || { attributes: {} }).attributes.drivers || [];
+          const shot = (code) => {
+            const d = DL.find((x) => [x.tla, x.name_acronym, x.code, x.abbreviation].includes(code));
+            return d ? d.headshot_large || d.headshot_small || d.headshot_url : '';
+          };
+          const A = (hass.states['sensor.f1_driver_points_progression'] || { attributes: {} }).attributes;
+          const D = A.drivers || {};
+          const top = DS.slice(0, 6)
+            .map((r) => r.Driver.code)
+            .filter((c) => D[c]);
+          const n = Math.max(...top.map((c) => D[c].cumulative_points.length), 1);
+          const mx = Math.max(...top.map((c) => Math.max(...D[c].cumulative_points)), 1);
+          const W = 340,
+            Hh = 190,
+            pl = 30,
+            pb = 18,
+            pt = 8;
+          const x = (i) => pl + (i * (W - pl - 32)) / Math.max(1, n - 1);
+          const y = (v) => pt + (Hh - pt - pb) * (1 - v / mx);
+          const grid = [0, 0.25, 0.5, 0.75, 1]
+            .map(
+              (f) =>
+                `<line x1="${pl}" x2="${W - 4}" y1="${y(mx * f)}" y2="${y(mx * f)}" stroke="rgba(255,255,255,.07)"/><text x="${pl - 4}" y="${y(mx * f) + 3}" fill="rgba(255,255,255,.45)" font-size="8" text-anchor="end">${Math.round(mx * f)}</text>`,
+            )
+            .join('');
+          const eind = top.map((c) => ({ c, y: y(D[c].cumulative_points.slice(-1)[0]) })).sort((p, q) => p.y - q.y);
+          eind.forEach((e, i) => {
+            e.y = Math.max(e.y, i ? eind[i - 1].y + 10 : 0);
+          });
+          const ly = Object.fromEntries(eind.map((e) => [e.c, e.y]));
+          const lines = top
+            .map((c, k) => {
+              const pts = D[c].cumulative_points;
+              const col = dcol(c);
+              const d = pts.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
+              const len = 2000;
+              return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${k === 0 || c === 'VER' ? 3 : 2}" stroke-linejoin="round" stroke-linecap="round" style="stroke-dasharray:${len};stroke-dashoffset:${len};animation:draw 2.4s ${k * 0.15}s ease-out forwards;filter:drop-shadow(0 0 4px ${col}99)"/>  <circle cx="${x(pts.length - 1)}" cy="${y(pts[pts.length - 1])}" r="3.5" fill="${col}"/><text x="${x(pts.length - 1) + 7}" y="${ly[c] + 3}" fill="${col}" font-size="9" font-weight="900">${c}</text>`;
+            })
+            .join('');
+          const lab = `<text x="${pl}" y="${Hh - 4}" fill="rgba(255,255,255,.45)" font-size="8">R1</text><text x="${W - 32}" y="${Hh - 4}" fill="rgba(255,255,255,.45)" font-size="8" text-anchor="end">R${n}</text>`;
+          return `<div style="display:flex;flex-direction:column;gap:8px">${lbl('Titelstrijd · punten per ronde')}<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;height:auto">${grid}${lines}${lab}</svg><div style="display:flex;flex-wrap:wrap;gap:6px">${top.map((c) => `<span style="font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:${dcol(c)}33;border:1px solid ${dcol(c)}88">${c}</span>`).join('')}</div></div>`;
+          ]]]
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      entity: sensor.f1_driver_points_progression
+      triggers_update:
+      - sensor.f1_driver_points_progression
+      - sensor.f1_driver_standings
+      extra_styles: '@keyframes draw { to { stroke-dashoffset: 0 } }'
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      show_label: false
+      grid_options:
+        columns: full
+        rows: auto
+      styles:
+        card:
+        - padding: '0'
+        - border-radius: 20px
+        - border: 1px solid rgba(255,255,255,.12)
+        - background: linear-gradient(160deg, rgba(34,34,42,.80) 0%, rgba(14,14,18,.86) 100%)
+        grid:
+        - grid-template-areas: '"c"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto
+        custom_fields:
+          c:
+          - width: 100%
+          - display: block
+          - white-space: normal
+          - text-align: left
+          - padding: 14px
+          - box-sizing: border-box
+          - justify-self: stretch
+          - align-self: start
+      custom_fields:
+        c: |-
+          [[[
+          const s = (e) => (hass.states[e] ? hass.states[e].state : 'unknown');
+          const a = (e, k) => (hass.states[e] ? hass.states[e].attributes[k] : undefined);
+          const lbl = (x) =>
+            `<div style="font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--secondary-text-color);text-transform:uppercase">${x}</div>`;
+          const f1d = (v) => (v === undefined || v === null || isNaN(Number(v)) ? '–' : Number(v).toFixed(1).replace('.', ','));
+          const TEAM = {
+            mercedes: '#00D7B6',
+            ferrari: '#ED1131',
+            red_bull: '#4781D7',
+            mclaren: '#F47600',
+            rb: '#6C98FF',
+            alpine: '#00A1E8',
+            haas: '#B6BABD',
+            audi: '#FF2D2D',
+            sauber: '#52E252',
+            williams: '#1868DB',
+            aston_martin: '#229971',
+            cadillac: '#D9D9D9',
+          };
+          const tc = (id) => TEAM[id] || '#888';
+          const L = (hass.states['sensor.f1_driver_standings'] || { attributes: {} }).attributes.driver_standings || [];
+          const top = Number((L[0] || {}).points || 0);
+          const rows = L.map((r) => {
+            const d = r.Driver,
+              c = (r.Constructors || [{}])[0],
+              col = tc(c.constructorId);
+            const nl = d.nationality === 'Dutch';
+            const pos = Number(r.position);
+            const medal = ['', '#FFD700', '#C0C0C0', '#CD7F32'][pos] || 'var(--secondary-text-color)';
+            return `<div style="display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;${nl ? 'background:linear-gradient(90deg, rgba(255,120,0,.28), rgba(255,120,0,.05));border:1px solid rgba(255,140,0,.55);' : 'background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);'}">  <div style="width:22px;text-align:right;font-size:14px;font-weight:900;color:${medal}">${pos}</div>  <div style="width:4px;height:26px;border-radius:2px;background:${col}"></div>  <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.givenName.split(' ')[0]} <b>${d.familyName.toUpperCase()}</b>${nl ? ' 🇳🇱' : ''}</div>  <div style="font-size:11px;color:var(--secondary-text-color)">${c.name || ''}${Number(r.wins) ? ' · ' + r.wins + ' zege' + (r.wins == 1 ? '' : 's') : ''}</div></div>  <div style="text-align:right"><div style="font-size:15px;font-weight:900">${r.points}</div><div style="font-size:10px;color:var(--secondary-text-color)">${pos === 1 ? 'pnt' : '-' + (top - Number(r.points))}</div></div></div>`;
+          }).join('');
+          return `<div style="display:flex;flex-direction:column;gap:5px">${lbl('Coureurs · ' + L.length)}${rows}</div>`;
+          ]]]
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      entity: sensor.f1_driver_standings
+      triggers_update:
+      - sensor.f1_driver_standings
+  - type: grid
+    cards:
+    - type: heading
+      heading: SEIZOEN IN CIJFERS 📊
+      icon: mdi:chart-box
+      heading_style: title
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      show_label: false
+      grid_options:
+        columns: full
+        rows: auto
+      styles:
+        card:
+        - padding: '0'
+        - border-radius: 20px
+        - border: 1px solid rgba(255,255,255,.12)
+        - background: linear-gradient(160deg, rgba(34,34,42,.80) 0%, rgba(14,14,18,.86) 100%)
+        grid:
+        - grid-template-areas: '"c"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto
+        custom_fields:
+          c:
+          - width: 100%
+          - display: block
+          - white-space: normal
+          - text-align: left
+          - padding: 14px
+          - box-sizing: border-box
+          - justify-self: stretch
+          - align-self: start
+      custom_fields:
+        c: |-
+          [[[
+          const s = (e) => (hass.states[e] ? hass.states[e].state : 'unknown');
+          const a = (e, k) => (hass.states[e] ? hass.states[e].attributes[k] : undefined);
+          const lbl = (x) =>
+            `<div style="font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--secondary-text-color);text-transform:uppercase">${x}</div>`;
+          const f1d = (v) => (v === undefined || v === null || isNaN(Number(v)) ? '–' : Number(v).toFixed(1).replace('.', ','));
+          const TEAM = {
+            mercedes: '#00D7B6',
+            ferrari: '#ED1131',
+            red_bull: '#4781D7',
+            mclaren: '#F47600',
+            rb: '#6C98FF',
+            alpine: '#00A1E8',
+            haas: '#B6BABD',
+            audi: '#FF2D2D',
+            sauber: '#52E252',
+            williams: '#1868DB',
+            aston_martin: '#229971',
+            cadillac: '#D9D9D9',
+          };
+          const tc = (id) => TEAM[id] || '#888';
+          const DS = (hass.states['sensor.f1_driver_standings'] || { attributes: {} }).attributes.driver_standings || [];
+          const teamOf = {};
+          DS.forEach((r) => {
+            teamOf[r.Driver.code] = (r.Constructors || [{}])[0].constructorId;
+          });
+          const dcol = (code) => tc(teamOf[code]);
+          const DL = (hass.states['sensor.f1_driver_list'] || { attributes: {} }).attributes.drivers || [];
+          const shot = (code) => {
+            const d = DL.find((x) => [x.tla, x.name_acronym, x.code, x.abbreviation].includes(code));
+            return d ? d.headshot_large || d.headshot_small || d.headshot_url : '';
+          };
+          const SR = (hass.states['sensor.f1_season_results'] || { attributes: {} }).attributes.races || [];
+          const S = {};
+          const add = (code, k, v = 1) => {
+            S[code] = S[code] || { w: 0, p: 0, pole: 0, dnf: 0, pts: 0, fin: [], name: '' };
+            S[code][k] += v;
+          };
+          SR.forEach((race) =>
+            (race.results || []).forEach((r) => {
+              const c = r.driver.code;
+              add(c, 'pts', Number(r.points) || 0);
+              S[c].name = r.driver.familyName;
+              const pos = Number(r.position);
+              if (pos === 1) add(c, 'w');
+              if (pos <= 3) add(c, 'p');
+              if (r.grid === '1') add(c, 'pole');
+              const fin = /Finished|Lap/.test(r.status || '') || (r.time && r.status === undefined);
+              if (!fin && r.status && !/Lap/.test(r.status)) add(c, 'dnf');
+              else S[c].fin.push(pos);
+            }),
+          );
+          const lead = (k, t, emo) => {
+            const arr = Object.entries(S)
+              .sort((a, b) => b[1][k] - a[1][k])
+              .slice(0, 3);
+            return `<div style="flex:1 1 140px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)">  <div style="display:flex;align-items:center;gap:6px"><span>${emo}</span>${lbl(t)}</div>  ${arr.map(([c, v], i) => `<div style="display:flex;align-items:center;gap:6px;margin-top:${i ? 4 : 8}px"><span style="width:3px;height:${i ? 14 : 22}px;border-radius:2px;background:${dcol(c)}"></span>  <span style="flex:1;font-size:${i ? 12 : 15}px;font-weight:${i ? 700 : 900}">${v.name}</span><span style="font-size:${i ? 12 : 18}px;font-weight:900">${v[k]}</span></div>`).join('')}</div>`;
+          };
+          const avg = Object.entries(S)
+            .filter(([c, v]) => v.fin.length >= SR.length * 0.6)
+            .map(([c, v]) => [c, v, v.fin.reduce((a, b) => a + b, 0) / v.fin.length])
+            .sort((a, b) => a[2] - b[2])
+            .slice(0, 3);
+          const avgBox = `<div style="flex:1 1 140px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)"><div style="display:flex;align-items:center;gap:6px"><span>🎯</span>${lbl('Gem. finish')}</div>  ${avg.map(([c, v, a], i) => `<div style="display:flex;align-items:center;gap:6px;margin-top:${i ? 4 : 8}px"><span style="width:3px;height:${i ? 14 : 22}px;border-radius:2px;background:${dcol(c)}"></span><span style="flex:1;font-size:${i ? 12 : 15}px;font-weight:${i ? 700 : 900}">${v.name}</span><span style="font-size:${i ? 12 : 18}px;font-weight:900">P${a.toFixed(1)}</span></div>`).join('')}</div>`;
+          return `<div style="display:flex;flex-direction:column;gap:10px">${lbl('Seizoen 2026 · ' + SR.length + ' races')}<div style="display:flex;flex-wrap:wrap;gap:8px">${lead('w', 'Zeges', '🏆')}${lead('p', 'Podiums', '🥂')}${lead('pole', 'Poles', '⏱️')}${avgBox}${lead('dnf', 'Uitvalbeurten', '💥')}</div></div>`;
+          ]]]
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      entity: sensor.f1_season_results
+      triggers_update:
+      - sensor.f1_season_results
+      - sensor.f1_driver_standings
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      show_label: false
+      grid_options:
+        columns: full
+        rows: auto
+      styles:
+        card:
+        - padding: '0'
+        - border-radius: 20px
+        - border: 1px solid rgba(255,255,255,.12)
+        - background: linear-gradient(160deg, rgba(34,34,42,.80) 0%, rgba(14,14,18,.86) 100%)
+        grid:
+        - grid-template-areas: '"c"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto
+        custom_fields:
+          c:
+          - width: 100%
+          - display: block
+          - white-space: normal
+          - text-align: left
+          - padding: 14px
+          - box-sizing: border-box
+          - justify-self: stretch
+          - align-self: start
+      custom_fields:
+        c: |-
+          [[[
+          const s = (e) => (hass.states[e] ? hass.states[e].state : 'unknown');
+          const a = (e, k) => (hass.states[e] ? hass.states[e].attributes[k] : undefined);
+          const lbl = (x) =>
+            `<div style="font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--secondary-text-color);text-transform:uppercase">${x}</div>`;
+          const f1d = (v) => (v === undefined || v === null || isNaN(Number(v)) ? '–' : Number(v).toFixed(1).replace('.', ','));
+          const TEAM = {
+            mercedes: '#00D7B6',
+            ferrari: '#ED1131',
+            red_bull: '#4781D7',
+            mclaren: '#F47600',
+            rb: '#6C98FF',
+            alpine: '#00A1E8',
+            haas: '#B6BABD',
+            audi: '#FF2D2D',
+            sauber: '#52E252',
+            williams: '#1868DB',
+            aston_martin: '#229971',
+            cadillac: '#D9D9D9',
+          };
+          const tc = (id) => TEAM[id] || '#888';
+          const DS = (hass.states['sensor.f1_driver_standings'] || { attributes: {} }).attributes.driver_standings || [];
+          const teamOf = {};
+          DS.forEach((r) => {
+            teamOf[r.Driver.code] = (r.Constructors || [{}])[0].constructorId;
+          });
+          const dcol = (code) => tc(teamOf[code]);
+          const DL = (hass.states['sensor.f1_driver_list'] || { attributes: {} }).attributes.drivers || [];
+          const shot = (code) => {
+            const d = DL.find((x) => [x.tla, x.name_acronym, x.code, x.abbreviation].includes(code));
+            return d ? d.headshot_large || d.headshot_small || d.headshot_url : '';
+          };
+          const SR = (hass.states['sensor.f1_season_results'] || { attributes: {} }).attributes.races || [];
+          const T = {};
+          SR.forEach((race) => {
+            const by = {};
+            (race.results || []).forEach((r) => {
+              const t = r.constructor.constructorId;
+              (by[t] = by[t] || []).push(r);
+            });
+            Object.entries(by).forEach(([t, rs]) => {
+              if (rs.length < 2) return;
+              rs.sort((a, b) => Number(a.position) - Number(b.position));
+              const k = rs
+                .slice(0, 2)
+                .map((r) => r.driver.code)
+                .sort()
+                .join('|');
+              T[t] = T[t] || {};
+              T[t][k] = T[t][k] || {};
+              const w = rs[0].driver.code;
+              T[t][k][w] = (T[t][k][w] || 0) + 1;
+              rs.slice(0, 2).forEach((r) => {
+                T[t][k][r.driver.code] = T[t][k][r.driver.code] || 0;
+              });
+            });
+          });
+          const order = (
+            (hass.states['sensor.f1_constructor_standings'] || { attributes: {} }).attributes.constructor_standings || []
+          ).map((r) => r.Constructor.constructorId);
+          const rows = order
+            .filter((t) => T[t])
+            .map((t) => {
+              const pair = Object.entries(T[t]).sort(
+                (a, b) => Object.values(b[1]).reduce((x, y) => x + y, 0) - Object.values(a[1]).reduce((x, y) => x + y, 0),
+              )[0];
+              const [[a, na], [b, nb]] = Object.entries(pair[1])
+                .sort((x, y) => y[1] - x[1])
+                .concat([
+                  ['?', 0],
+                  ['?', 0],
+                ])
+                .slice(0, 2);
+              const tot = Math.max(1, na + nb);
+              const col = tc(t);
+              return `<div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800"><span style="width:34px">${a}</span>  <div style="flex:1;display:flex;height:16px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.06)"><div style="width:${(na / tot) * 100}%;background:${col};display:flex;align-items:center;padding-left:6px;font-size:10px;color:#fff">${na}</div>  <div style="flex:1;background:${col}44;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-size:10px">${nb}</div></div><span style="width:34px;text-align:right;color:var(--secondary-text-color)">${b}</span></div>`;
+            })
+            .join('');
+          return `<div style="display:flex;flex-direction:column;gap:7px">${lbl('Teamgenoten · wie finisht vaker voor')}${rows}</div>`;
+          ]]]
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      entity: sensor.f1_season_results
+      triggers_update:
+      - sensor.f1_season_results
+    - type: heading
+      heading: CONSTRUCTEURS 🏎️
+      icon: mdi:car-sports
+      heading_style: title
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      show_label: false
+      grid_options:
+        columns: full
+        rows: auto
+      styles:
+        card:
+        - padding: '0'
+        - border-radius: 20px
+        - border: 1px solid rgba(255,255,255,.12)
+        - background: linear-gradient(160deg, rgba(34,34,42,.80) 0%, rgba(14,14,18,.86) 100%)
+        grid:
+        - grid-template-areas: '"c"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto
+        custom_fields:
+          c:
+          - width: 100%
+          - display: block
+          - white-space: normal
+          - text-align: left
+          - padding: 14px
+          - box-sizing: border-box
+          - justify-self: stretch
+          - align-self: start
+      custom_fields:
+        c: |-
+          [[[
+          const s = (e) => (hass.states[e] ? hass.states[e].state : 'unknown');
+          const a = (e, k) => (hass.states[e] ? hass.states[e].attributes[k] : undefined);
+          const lbl = (x) =>
+            `<div style="font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--secondary-text-color);text-transform:uppercase">${x}</div>`;
+          const f1d = (v) => (v === undefined || v === null || isNaN(Number(v)) ? '–' : Number(v).toFixed(1).replace('.', ','));
+          const TEAM = {
+            mercedes: '#00D7B6',
+            ferrari: '#ED1131',
+            red_bull: '#4781D7',
+            mclaren: '#F47600',
+            rb: '#6C98FF',
+            alpine: '#00A1E8',
+            haas: '#B6BABD',
+            audi: '#FF2D2D',
+            sauber: '#52E252',
+            williams: '#1868DB',
+            aston_martin: '#229971',
+            cadillac: '#D9D9D9',
+          };
+          const tc = (id) => TEAM[id] || '#888';
+          const L =
+            (hass.states['sensor.f1_constructor_standings'] || { attributes: {} }).attributes.constructor_standings || [];
+          const top = Math.max(1, Number((L[0] || {}).points || 1));
+          return (
+            `<div style="display:flex;flex-direction:column;gap:7px">${lbl('Constructeurs')}` +
+            L.map((r) => {
+              const c = r.Constructor,
+                col = tc(c.constructorId),
+                w = (Number(r.points) / top) * 100;
+              return `<div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:3px"><span>${r.position}. ${c.name.replace(' F1 Team', '')}</span><span>${r.points}</span></div>  <div style="height:8px;border-radius:999px;background:rgba(255,255,255,.07)"><div style="height:100%;width:${w}%;border-radius:999px;background:linear-gradient(90deg, ${col}88, ${col});box-shadow:0 0 10px ${col}66"></div></div></div>`;
+            }).join('') +
+            `</div>`
+          );
+          ]]]
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      entity: sensor.f1_constructor_standings
+      triggers_update:
+      - sensor.f1_constructor_standings
+    - type: heading
+      heading: LAATSTE RACE 🥇
+      icon: mdi:podium
+      heading_style: title
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      show_label: false
+      grid_options:
+        columns: full
+        rows: auto
+      styles:
+        card:
+        - padding: '0'
+        - border-radius: 20px
+        - border: 1px solid rgba(255,255,255,.12)
+        - background: linear-gradient(160deg, rgba(34,34,42,.80) 0%, rgba(14,14,18,.86) 100%)
+        grid:
+        - grid-template-areas: '"c"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto
+        custom_fields:
+          c:
+          - width: 100%
+          - display: block
+          - white-space: normal
+          - text-align: left
+          - padding: 14px
+          - box-sizing: border-box
+          - justify-self: stretch
+          - align-self: start
+      custom_fields:
+        c: |-
+          [[[
+          const s = (e) => (hass.states[e] ? hass.states[e].state : 'unknown');
+          const a = (e, k) => (hass.states[e] ? hass.states[e].attributes[k] : undefined);
+          const lbl = (x) =>
+            `<div style="font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--secondary-text-color);text-transform:uppercase">${x}</div>`;
+          const f1d = (v) => (v === undefined || v === null || isNaN(Number(v)) ? '–' : Number(v).toFixed(1).replace('.', ','));
+          const TEAM = {
+            mercedes: '#00D7B6',
+            ferrari: '#ED1131',
+            red_bull: '#4781D7',
+            mclaren: '#F47600',
+            rb: '#6C98FF',
+            alpine: '#00A1E8',
+            haas: '#B6BABD',
+            audi: '#FF2D2D',
+            sauber: '#52E252',
+            williams: '#1868DB',
+            aston_martin: '#229971',
+            cadillac: '#D9D9D9',
+          };
+          const tc = (id) => TEAM[id] || '#888';
+          const A = (hass.states['sensor.f1_last_race_results'] || { attributes: {} }).attributes;
+          const R = A.results || [];
+          const pod = [1, 0, 2]
+            .map((i) => R[i])
+            .filter(Boolean)
+            .map((r) => {
+              const p = Number(r.position);
+              const h = { 1: 92, 2: 70, 3: 56 }[p];
+              const col = tc(r.constructor.constructorId);
+              return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px">  <div style="font-size:14px;font-weight:900">${r.driver.code}</div><div style="font-size:10px;color:var(--secondary-text-color)">${r.constructor.name}</div>  <div style="width:100%;height:${h}px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg, ${col}, ${col}55);display:flex;align-items:flex-start;justify-content:center;padding-top:6px;box-sizing:border-box;font-size:22px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)">${p}</div></div>`;
+            })
+            .join('');
+          const rest = R.slice(3, 10)
+            .map(
+              (r) =>
+                `<div style="display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)"><span style="width:18px;text-align:right;font-weight:900;color:var(--secondary-text-color)">${r.position}</span><span style="width:3px;height:14px;background:${tc(r.constructor.constructorId)};border-radius:2px"></span><span style="flex:1;font-weight:800">${r.driver.familyName}</span><span style="color:var(--secondary-text-color)">${r.time || r.status}</span></div>`,
+            )
+            .join('');
+          return `<div style="display:flex;flex-direction:column;gap:10px">${lbl('Laatste race · ' + (A.race_name || '').replace('Grand Prix', 'GP'))}<div style="display:flex;gap:8px;align-items:flex-end;height:150px">${pod}</div><div>${rest}</div></div>`;
+          ]]]
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      entity: sensor.f1_last_race_results
+      triggers_update:
+      - sensor.f1_last_race_results

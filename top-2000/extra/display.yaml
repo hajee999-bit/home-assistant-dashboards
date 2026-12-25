@@ -1,0 +1,23 @@
+# Optioneel: de Top 2000-plaats op het display van je versterker of luidspreker.
+# Alleen voor Music Assistant als app op hetzelfde apparaat als Home Assistant.
+# Zet dit bestand als top2000_display.yaml in /config/packages en top2000_radio.py in /config/top2000.
+# Voeg daarna in Music Assistant een radiozender toe met het adres http://127.0.0.1:8127/top2000.mp3
+shell_command:
+  top2000_radio: "nohup python3 /config/top2000/top2000_radio.py >> /config/top2000/top2000_radio.log 2>&1 &"
+
+automation:
+  - id: top2000_radio_starten
+    alias: Top 2000-titels voor het display
+    description: Houdt van 25 t/m 31 december het doorgeefluik aan dat de plaats voor de titel van NPO Radio 2 zet. Speelt zelf niets af.
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        minutes: "/2"
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.top2000_periode
+        state: "on"
+    actions:
+      - action: shell_command.top2000_radio

@@ -1,0 +1,31 @@
+# Formule 1: carbon fibre, racing red.
+Formule 1:
+  primary-color: "#E10600"
+  accent-color: "#FF3B30"
+  state-icon-color: "#FF3B30"
+  state-active-color: "#FF3B30"
+  lovelace-background: "url('/local/f1_bg.svg?v=1') center / cover no-repeat fixed, #0d0d10"
+  primary-background-color: "#0d0d10"
+  secondary-background-color: "#16161b"
+  card-background-color: "#17171c"
+  ha-card-background: "linear-gradient(160deg, rgba(34, 34, 42, 0.78) 0%, rgba(16, 16, 20, 0.84) 100%)"
+  ha-card-border-color: "rgba(255, 255, 255, 0.10)"
+  ha-card-border-width: "1px"
+  ha-card-border-radius: "18px"
+  ha-card-box-shadow: "0 12px 32px rgba(0, 0, 0, 0.5)"
+  primary-text-color: "#F5F5F7"
+  secondary-text-color: "#A9A9B3"
+  disabled-text-color: "#5E5E68"
+  divider-color: "rgba(255, 255, 255, 0.08)"
+  text-primary-color: "#ffffff"
+  input-fill-color: "rgba(255, 255, 255, 0.06)"
+  rgb-primary-text-color: "245, 245, 247"
+  rgb-card-background-color: "23, 23, 28"
+  ha-heading-card-title-font-size: "13px"
+  modes:
+    light:
+      primary-text-color: "#F5F5F7"
+      secondary-text-color: "#A9A9B3"
+    dark:
+      primary-text-color: "#F5F5F7"
+      secondary-text-color: "#A9A9B3"

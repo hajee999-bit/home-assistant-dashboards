@@ -1,0 +1,98 @@
+# Top 2000 van NPO Radio 2: plaats en verschil met vorig jaar bij het nummer op de radio.
+# Zet dit bestand als top2000.yaml in /config/packages en vervang overal
+# media_player.mijn_radio door de speler waarop jij naar NPO Radio 2 luistert.
+shell_command:
+  top2000_zoek: "python3 /config/top2000/top2000.py zoek {{ titel | urlencode }}"
+  top2000_lijst: "nohup python3 /config/top2000/top2000.py lijst >> /config/top2000/top2000.log 2>&1 &"
+
+template:
+  - binary_sensor:
+      - name: Top2000 periode
+        unique_id: top2000_periode
+        icon: mdi:calendar-star
+        state: "{{ now().month == 12 and now().day >= 25 }}"
+
+  # Zoekt bij elke nieuwe titel op de radio de plaats in de lijst op.
+  - triggers:
+      - trigger: state
+        entity_id: media_player.mijn_radio
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        minutes: "/5"
+    actions:
+      - variables:
+          speler: media_player.mijn_radio
+          # Sommige spelers geven "Artiest - Nummer" als titel, andere zetten de artiest apart.
+          ruw: "{{ state_attr(speler, 'media_title') or '' }}"
+          titel: >-
+            {{ (ruw if ' - ' in ruw else (state_attr(speler, 'media_artist') or '') ~ ' - ' ~ ruw)
+               | regex_replace(' #[0-9]+ [^ ]+ ', ' ') }}
+      - if:
+          - condition: state
+            entity_id: binary_sensor.top2000_periode
+            state: "on"
+          - condition: template
+            value_template: "{{ is_state(speler, 'playing') and titel | length > 5 }}"
+        then:
+          - action: shell_command.top2000_zoek
+            data:
+              titel: "{{ titel }}"
+            response_variable: top
+            continue_on_error: true
+    sensor:
+      - name: Top2000 nu
+        unique_id: top2000_nu
+        icon: mdi:trophy-music
+        state: >-
+          {{ (top.stdout | from_json(default={})).get('tekst') or 'geen' if top is defined and top and top.get('returncode') == 0 else 'geen' }}
+        attributes:
+          titel: "{{ titel }}"
+          top2000_info: >-
+            {{ top.stdout | from_json(default={}) if top is defined and top and top.get('returncode') == 0 else {} }}
+
+  # Aan zolang NPO Radio 2 speelt in de Top 2000-week.
+  - binary_sensor:
+      - name: Top2000 speelt
+        unique_id: top2000_speelt
+        icon: mdi:radio
+        delay_off: "00:00:10"
+        state: >-
+          {% set s = 'media_player.mijn_radio' %}
+          {% set zender = [state_attr(s, 'media_channel'), state_attr(s, 'source'), state_attr(s, 'media_content_id'),
+                           state_attr(s, 'media_album_name'), state_attr(s, 'media_title')] | select('string') | join(' ') %}
+          {{ is_state('binary_sensor.top2000_periode', 'on') and is_state(s, 'playing')
+             and (zender | regex_search('radio ?2|top ?2000', ignorecase=True)
+                  or (state_attr('sensor.top2000_nu', 'top2000_info') or {}).get('nr') is not none) }}
+
+script:
+  top2000_afspelen:
+    alias: Top 2000 afspelen
+    icon: mdi:trophy-music
+    mode: restart
+    sequence:
+      - action: media_player.play_media
+        target:
+          entity_id: media_player.mijn_radio
+        data:
+          media_content_id: https://icecast.omroep.nl/radio2-bb-mp3
+          media_content_type: music
+
+automation:
+  - id: top2000_lijst_ophalen
+    alias: Top 2000-lijst ophalen
+    description: >-
+      Haalt vanaf 25 december een keer per jaar de Top 2000 van NPO Radio 2 op.
+      Probeert het elk uur tot het gelukt is, en gaat daarna verder waar het gebleven was met de weetjes.
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        minutes: "7"
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.top2000_periode
+        state: "on"
+    actions:
+      - action: shell_command.top2000_lijst

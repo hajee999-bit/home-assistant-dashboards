@@ -1,0 +1,23 @@
+# F1 dashboard: which race is shown (0 = next race).
+input_number:
+  f1_gekozen_ronde:
+    name: F1 gekozen ronde
+    icon: mdi:flag-checkered
+    min: 0
+    max: 30
+    step: 1
+    mode: box
+
+automation:
+  - id: f1_terug_naar_volgende_race
+    alias: F1 terug naar volgende race
+    description: "Zet het F1-dashboard 's nachts weer op de volgende race."
+    triggers:
+      - trigger: time
+        at: "04:00:00"
+    actions:
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.f1_gekozen_ronde
+        data:
+          value: 0

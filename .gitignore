@@ -1,0 +1,7 @@
+__pycache__/
+*.log
+# opgehaalde gegevens van NPO Radio 2 en Wikipedia horen niet in deze repository
+top2000.json
+top2000_extra.json
+lijst.json
+secrets.yaml

@@ -1,0 +1,11 @@
+# Top 2000-dashboard. Nieuw dashboard > potlood > drie puntjes > Tekstbewerker, en dit erin plakken.
+views:
+  - title: Top 2000
+    path: nu
+    icon: mdi:trophy-music
+    type: panel
+    background: "#090d16"
+    cards:
+      - type: custom:top2000-card
+        terug: /lovelace
+        speel_script: script.top2000_afspelen

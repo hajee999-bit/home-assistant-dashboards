@@ -1,0 +1,16 @@
+# Tegel voor een ander dashboard. Is alleen te zien als de Top 2000 speelt; een tik opent het Top 2000-dashboard.
+type: tile
+entity: sensor.top2000_nu
+name: Top 2000
+icon: mdi:trophy-music
+color: red
+state_content:
+  - state
+  - titel
+visibility:
+  - condition: state
+    entity: binary_sensor.top2000_speelt
+    state: "on"
+tap_action:
+  action: navigate
+  navigation_path: /top-2000/nu
