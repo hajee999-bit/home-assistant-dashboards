@@ -53,6 +53,10 @@ Dit geldt voor alle dashboards hier.
 
 Maak eerst een back-up van Home Assistant, via **Instellingen > Systeem > Back-ups**.
 
+## Zelf een dashboard in deze stijl maken
+
+In de [**ontwerpgids**](DESIGN.md) staan de kleuren, maten en onderdelen van deze dashboards, met een checklist voor als je iets wijzigt.
+
 ## Goed om te weten
 
 - De schermafbeeldingen zijn gemaakt met voorbeeldgegevens. De nummers, artiesten en hoezen in de Top 2000-beelden zijn verzonnen, en het circuit in de Formule 1-beelden is getekend.
