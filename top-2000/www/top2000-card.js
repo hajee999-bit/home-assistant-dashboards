@@ -194,6 +194,9 @@ dialog::backdrop{background:rgba(4,6,11,.6)}dialog[open]{animation:blad .42s var
 .tijd .kh,.bew .kh{flex-wrap:wrap}
 @container (min-width:1080px) and (max-width:1399px){.raam[data-t=cijfers] .q .hs{display:none}.raam[data-t=cijfers] .q .rij{gap:8px;padding-inline:0}.raam[data-t=cijfers] .q .rij>b{width:40px;font-size:16px}.raam[data-t=cijfers] .q .balk{grid-template-columns:minmax(90px,130px) minmax(0,1fr) 24px}}
 .raam[data-t=cijfers][data-v=ipad] .kol,.raam[data-t=cijfers][data-v=ipad] .hist{flex-basis:84px}.raam[data-t=cijfers][data-v=ipad] .q .rij:nth-child(n+4),.raam[data-t=cijfers][data-v=ipad] .q .balk:nth-of-type(n+7){display:none}.raam[data-t=cijfers][data-v=ipad] .kpi>b{font-size:28px}.raam[data-t=cijfers][data-v=ipad] .kpi{padding:9px 14px}
+.npr{display:flex;align-items:center;gap:10px;margin-top:5px;min-width:0}.npr .hs{width:46px;height:46px;flex:none;border-radius:10px;overflow:hidden}.npr .hs img{width:100%;height:100%;object-fit:cover;display:block}.npt{display:flex;flex-direction:column;min-width:0;line-height:1.25}.npn{display:flex;align-items:center;gap:6px;white-space:nowrap}.npn b{font-size:21px;font-weight:800;letter-spacing:-.03em}.npn .dl{font-size:11.5px}.npt strong{font-size:13px;font-weight:700}.npt>.af{font-size:12px;color:var(--t2)}.npt>strong.af{font-size:13px;color:var(--t1)}
+.kpi.np .vg{margin-top:6px}
+@container (max-width:699px){.kpi.np{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 `;
 const esc = x => String(x ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -461,13 +464,16 @@ class Top2000Card extends HTMLElement {
     const uit = l.filter(y => y.uit).sort((p, q) => p.uit - q.uit || p.nr - q.nr), oud = uit[0], midden = uit.length ? uit[uit.length >> 1].uit : 0;
     const altijd = l.filter(y => !y.deels && y.jaren && y.jaren.length === jaar - 1998).length, gedraaid = x ? this._x.nr : 0;
     const tegel = (kop, groot, klein, extra = "", attr = "") => `<${attr ? "button " + attr : "div"} class="kpi"><h2>${kop}</h2><b>${groot}</b><span class="kl">${klein}</span>${extra}</${attr ? "button" : "div"}>`;
+    /* nu en hierna in het klein */
+    const klein = (kop, y, extra = "") => `<button class="kpi np" data-nr="${y.nr}"><h2>${kop}</h2><span class="npr">${img(y.hoes)}<span class="npt"><span class="npn"><b>${y.nr}</b>${delta(y.stand)}</span><strong class="af">${esc(y.titel)}</strong><span class="af">${esc(y.artiest)}</span></span></span>${extra}</button>`, hn = x && x.nr > 1 ? this._nr(x.nr - 1) : null;
     const kpi = [
-      x ? tegel("Nu bij nummer", x.nr, `nog ${x.nr - 1} te gaan`, `<i class="vg"><i style="width:${(100 * (2001 - x.nr) / 2000).toFixed(1)}%"></i></i>`, `data-nr="${x.nr}"`) : tegel("In de lijst", l.length, "nummers"),
+      x ? klein(this._live() ? "Nu op de radio" : "Laatst gedraaid", x, `<i class="vg"><i style="width:${(100 * (2001 - x.nr) / 2000).toFixed(1)}%"></i></i>`) : tegel("In de lijst", l.length, "nummers"),
+      hn ? klein("Hierna", hn) : "",
       tegel("Artiesten", Object.keys(a).length, art.length ? `${esc(art[0][0])} het vaakst, ${art[0][1]} keer` : ""),
       tegel("Nieuw dit jaar", t.nieuw, `en ${t.terug} terug van weggeweest`, "", 'data-s="nieuw"'),
       tegel("Altijd erbij", altijd, "nummers in elke editie sinds 1999"),
       oud ? tegel("Oudste nummer", oud.uit, `${esc(oud.titel)}, ${esc(oud.artiest)}`, "", `data-nr="${oud.nr}"`) : "",
-      midden ? tegel("Middelste jaar", midden, "de helft van de lijst is ouder") : ""].join("");
+      !x && midden ? tegel("Middelste jaar", midden, "de helft van de lijst is ouder") : ""].join("");
     /* per jaar van uitkomen */
     const eerste = oud ? oud.uit : jaar, jr = []; for (let q = eerste; q <= jaar; q++) jr.push(q);
     const mx = Math.max(1, ...jr.map(q => pj[q] || 0)), piek = jr.find(q => (pj[q] || 0) === mx), dit = x && x.uit;
