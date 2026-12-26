@@ -168,7 +168,7 @@ dialog::backdrop{background:rgba(4,6,11,.6)}dialog[open]{animation:blad .42s var
 .raam[data-t=lijst] .chips{flex:none;margin:8px -20px 0;padding:2px 20px 6px}.schuif{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;margin:0 -10px;padding-bottom:14px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
 /* cijfers */
 .raam[data-t=cijfers]:not([data-v=tel]):not(.los){align-content:stretch;overflow:hidden}
-.raam[data-t=cijfers][data-v=mac]{grid-template-rows:minmax(min-content,1fr) minmax(min-content,1fr)}.raam[data-t=cijfers][data-v=ipad]{grid-template-rows:minmax(min-content,1fr) auto auto}
+.raam[data-t=cijfers][data-v=mac]{grid-template-rows:max-content minmax(min-content,1fr) max-content}.raam[data-t=cijfers][data-v=ipad]{grid-template-rows:max-content minmax(min-content,1fr) minmax(min-content,1fr) max-content max-content}
 .raam[data-t=cijfers]:not([data-v=tel]) .k{display:flex;flex-direction:column}.raam[data-t=cijfers]:not([data-v=tel]) .balk{flex:1 0 auto;min-height:32px}.raam[data-t=cijfers][data-v=ipad] .balk{min-height:40px}
 .raam[data-t=cijfers]:not([data-v=tel]) .rijen{flex:1;align-content:space-around;grid-template-columns:minmax(0,1fr);gap:0}.raam[data-t=cijfers]:not([data-v=tel]) .rij{content-visibility:visible;min-height:52px;padding-block:4px}.raam[data-t=cijfers]:not([data-v=tel]) .rij .hs{width:44px;height:44px}
 .raam[data-t=cijfers] .dlg button{min-height:36px}
@@ -178,6 +178,22 @@ dialog::backdrop{background:rgba(4,6,11,.6)}dialog[open]{animation:blad .42s var
   .schil{grid-template-rows:minmax(0,1fr);align-items:stretch}.nav{position:static;height:auto;padding:12px 0 0 14px}.nav button{min-width:0}
   .raam{padding:12px 16px 12px}
 }
+/* cijfers: tegels, jaren, verschuivingen en top 10 */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;grid-column:1/-1}
+.kpi{display:flex;flex-direction:column;min-width:0;border-radius:22px;padding:12px 16px;background:var(--glas);box-shadow:inset 0 0 0 1px var(--rand);text-align:left}.kpi h2{font-size:13px}.kpi>b{font-size:34px;font-weight:800;letter-spacing:-.035em;line-height:1.15}.kpi>span{font-size:12.5px;font-weight:500;color:var(--t2);line-height:1.35}button.kpi:hover{background:rgba(255,255,255,.1)}
+.vg{display:block;height:5px;border-radius:9px;background:rgba(255,255,255,.14);margin-top:7px;overflow:hidden}.vg i{display:block;height:100%;background:var(--goud)}
+.tijd,.bew{display:flex;flex-direction:column}.kol,.hist{display:flex;align-items:stretch;flex:1 0 130px;gap:2px}
+.kol>i{flex:1 1 0;min-width:0;display:flex;align-items:flex-end;border-radius:3px}.kol>i:hover{background:rgba(255,255,255,.09)}.kol u{display:block;width:100%;background:rgba(230,0,0,.88);border-radius:3px 3px 0 0;text-decoration:none}.kol>i.dit u{background:var(--goud)}
+.dec{display:flex;gap:2px;margin-top:6px;border-top:1px solid var(--rand)}.dec button{min-width:0;display:flex;flex-direction:column;align-items:center;padding:6px 0 2px;border-radius:10px}.dec button:hover{background:rgba(255,255,255,.08)}.dec b{font-size:15px;font-weight:800}.dec span{font-size:11.5px;font-weight:600;color:var(--t2)}.dec .dit b,.dec .dit span{color:var(--goud)}
+.hist{gap:4px;margin-bottom:8px}.hist>i{flex:1 1 0;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;font-style:normal}.hist b{font-size:11.5px;font-weight:700;color:var(--t2)}.hist u{display:block;align-self:end;width:100%;min-height:2px;border-radius:5px 5px 0 0;text-decoration:none;background:rgba(255,255,255,.4)}.hist .op u{background:var(--op)}.hist .neer u{background:var(--neer)}.hist span{font-size:11px;font-weight:600;color:var(--t2);padding-top:4px}
+.t10{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:30px;border-radius:9px;font-size:13.5px;text-align:left}.t10:hover{background:rgba(255,255,255,.08)}.t10>b{font-size:15px;font-weight:800;color:var(--goud);text-align:right}.t10 strong{font-weight:700}.t10 .dl{font-size:12px}
+.raam:not([data-v=tel]) .tien .t10{flex:1 0 auto;min-height:27px}
+@container (min-width:700px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.raam[data-t] .tijd,.raam[data-t] .bew{grid-column:1/-1}}
+@container (min-width:1080px){.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}.raam[data-t] .tijd{grid-column:span 7}.raam[data-t] .bew{grid-column:span 5}.raam[data-t] .q{grid-column:span 3}}
+.kpi>span.kl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.tijd .kh,.bew .kh{flex-wrap:wrap}
+@container (min-width:1080px) and (max-width:1399px){.raam[data-t=cijfers] .q .hs{display:none}.raam[data-t=cijfers] .q .rij{gap:8px;padding-inline:0}.raam[data-t=cijfers] .q .rij>b{width:40px;font-size:16px}.raam[data-t=cijfers] .q .balk{grid-template-columns:minmax(90px,130px) minmax(0,1fr) 24px}}
+.raam[data-t=cijfers][data-v=ipad] .kol,.raam[data-t=cijfers][data-v=ipad] .hist{flex-basis:84px}.raam[data-t=cijfers][data-v=ipad] .q .rij:nth-child(n+4),.raam[data-t=cijfers][data-v=ipad] .q .balk:nth-of-type(n+7){display:none}.raam[data-t=cijfers][data-v=ipad] .kpi>b{font-size:28px}.raam[data-t=cijfers][data-v=ipad] .kpi{padding:9px 14px}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 `;
 const esc = x => String(x ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -267,6 +283,7 @@ class Top2000Card extends HTMLElement {
     R.addEventListener("input", e => { if (e.target.id === "q") { this._f.q = e.target.value; clearTimeout(this._zt); this._zt = setTimeout(() => this._rijen(true), 130); } });
     R.addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.remove(); }, true);
     R.addEventListener("pointermove", e => this._wijs(e)); R.addEventListener("pointerdown", e => this._wijs(e));
+    R.addEventListener("pointerover", e => { const k = e.target.closest && e.target.closest(".k"), t = k && k.querySelector(".tipk"); if (!t) return; const m = e.target.closest("[data-tip]"); t.textContent = m ? m.dataset.tip : t.dataset.rust; });
     R.addEventListener("pointerout", e => { const g = e.target.closest && e.target.closest("svg.graf"); if (g && e.pointerType === "mouse" && !g.contains(e.relatedTarget)) this._wijsUit(g); });
   }
   _wijsUit(g) { const w = g.closest(".gw"); g.querySelectorAll(".kies").forEach(c => c.classList.remove("kies")); g.querySelector(".wijs").style.opacity = 0; w.querySelector(".tip").style.opacity = 0; }
@@ -285,7 +302,8 @@ class Top2000Card extends HTMLElement {
     const d = this._$("#d"); if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); return; }
     const b = e.target.closest("[data-tab],[data-ga],[data-nr],[data-artiest],[data-s],[data-d],[data-weet],[data-lees],[data-speel],[data-dicht],[data-naar],[data-wis]"); if (!b) return;
     const x = b.dataset;
-    if (x.tab) this._naar(x.tab);
+    if (x.tab === "lijst") { this._x = this._huidig(); this._f = { q: "", s: "", d: 0 }; this._vanaf = this._x ? Math.max(1, this._x.nr - 5) : 0; this._naar("lijst"); }
+    else if (x.tab) this._naar(x.tab);
     else if (x.ga) { history.pushState(null, "", x.ga); window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } })); }
     else if (x.nr) this._paneelNummer(+x.nr);
     else if (x.artiest) this._paneelArtiest(x.artiest);
@@ -437,14 +455,38 @@ class Top2000Card extends HTMLElement {
 
   /* ---- Cijfers ---- */
   _cijferpagina() {
-    const l = this._l, t = this._telling(), d = {}, a = {}; l.forEach(y => { if (y.uit) { const k = decennium(y.uit); d[k] = (d[k] || 0) + 1; } const h = hoofd(y.artiest); a[h] = (a[h] || 0) + 1; });
-    const mx = Math.max(...Object.values(d)), dx = this._x && this._x.uit ? decennium(this._x.uit) : 0, art = Object.keys(a).map(h => [h, this._familie(h).length]).filter(z => z[1] > 5).sort((p, q) => q[1] - p[1]).slice(0, 8);
-    const top5 = s => l.filter(y => sprong(y.stand)).sort((p, q) => s * (sprong(q.stand) - sprong(p.stand))).slice(0, 5).map(y => this._rij(y)).join("");
+    const l = this._l, x = this._x, jaar = this._jaar, t = this._telling(), d = {}, a = {}, pj = {};
+    l.forEach(y => { if (y.uit) { d[decennium(y.uit)] = (d[decennium(y.uit)] || 0) + 1; pj[y.uit] = (pj[y.uit] || 0) + 1; } const h = hoofd(y.artiest); a[h] = (a[h] || 0) + 1; });
+    const art = Object.keys(a).filter(h => a[h] > 3).map(h => [h, this._familie(h).length]).sort((p, q) => q[1] - p[1]).slice(0, 8);
+    const uit = l.filter(y => y.uit).sort((p, q) => p.uit - q.uit || p.nr - q.nr), oud = uit[0], midden = uit.length ? uit[uit.length >> 1].uit : 0;
+    const altijd = l.filter(y => !y.deels && y.jaren && y.jaren.length === jaar - 1998).length, gedraaid = x ? this._x.nr : 0;
+    const tegel = (kop, groot, klein, extra = "", attr = "") => `<${attr ? "button " + attr : "div"} class="kpi"><h2>${kop}</h2><b>${groot}</b><span class="kl">${klein}</span>${extra}</${attr ? "button" : "div"}>`;
+    const kpi = [
+      x ? tegel("Nu bij nummer", x.nr, `nog ${x.nr - 1} te gaan`, `<i class="vg"><i style="width:${(100 * (2001 - x.nr) / 2000).toFixed(1)}%"></i></i>`, `data-nr="${x.nr}"`) : tegel("In de lijst", l.length, "nummers"),
+      tegel("Artiesten", Object.keys(a).length, art.length ? `${esc(art[0][0])} het vaakst, ${art[0][1]} keer` : ""),
+      tegel("Nieuw dit jaar", t.nieuw, `en ${t.terug} terug van weggeweest`, "", 'data-s="nieuw"'),
+      tegel("Altijd erbij", altijd, "nummers in elke editie sinds 1999"),
+      oud ? tegel("Oudste nummer", oud.uit, `${esc(oud.titel)}, ${esc(oud.artiest)}`, "", `data-nr="${oud.nr}"`) : "",
+      midden ? tegel("Middelste jaar", midden, "de helft van de lijst is ouder") : ""].join("");
+    /* per jaar van uitkomen */
+    const eerste = oud ? oud.uit : jaar, jr = []; for (let q = eerste; q <= jaar; q++) jr.push(q);
+    const mx = Math.max(1, ...jr.map(q => pj[q] || 0)), piek = jr.find(q => (pj[q] || 0) === mx), dit = x && x.uit;
+    const kol = jr.map(q => `<i class="${q === dit ? "dit" : ""}" data-tip="${q}: ${pj[q] || 0} ${pj[q] === 1 ? "nummer" : "nummers"}"><u style="height:${(100 * (pj[q] || 0) / mx).toFixed(1)}%"></u></i>`).join("");
+    const dec = [...new Set(jr.map(decennium))].map(k => { const n = jr.filter(q => decennium(q) === k).length; return `<button style="flex:${n}" data-d="${k}" class="${dit && decennium(dit) === k ? "dit" : ""}" aria-label="${decNaam(k)}: ${d[k] || 0} nummers"><b>${n > 3 ? d[k] || 0 : ""}</b><span>${n > 3 ? "'" + String(k).slice(2) : ""}</span></button>`; }).join("");
+    const tip = `${piek} is het sterkste jaar: ${mx} nummers`;
+    /* hoe ver nummers verschoven */
+    const bak = [[-1e9, -500, "500+"], [-499, -200, "200+"], [-199, -100, "100+"], [-99, -50, "50+"], [-49, -1, "1+"], [0, 0, "="], [1, 49, "1+"], [50, 99, "50+"], [100, 199, "100+"], [200, 499, "200+"], [500, 1e9, "500+"]];
+    const sp = l.map(y => y.stand === "=" ? 0 : sprong(y.stand)).filter(v => v !== null), tel = bak.map(([v, w]) => sp.filter(q => q >= v && q <= w).length), my = Math.max(1, ...tel);
+    const hist = bak.map(([v, w, n], i) => `<i class="${w < 0 ? "neer" : v > 0 ? "op" : "gelijk"}" data-tip="${v === 0 ? "Zelfde plek" : (w < 0 ? "Gedaald " : "Gestegen ") + (v < -1e8 || w > 1e8 ? "500 of meer" : Math.min(Math.abs(v), Math.abs(w)) + " tot " + Math.max(Math.abs(v), Math.abs(w))) + " plekken"}: ${tel[i]}"><b>${tel[i]}</b><u style="height:${(100 * tel[i] / my).toFixed(1)}%"></u><span>${n}</span></i>`).join("");
     const K = [["op", "Gestegen", "var(--op)"], ["neer", "Gedaald", "var(--neer)"], ["nieuw", "Nieuw", "var(--goud)"], ["terug", "Terug", "#d98e00"]];
-    return `<section class="k s5 bew"><div class="kh"><h2>De lijst van ${this._jaar} in beweging</h2></div><div class="deel">${K.map(([k, , c]) => `<i style="flex:${t[k]};background:${c}"></i>`).join("")}<i style="flex:${t.gelijk};background:rgba(255,255,255,.35)"></i></div><div class="dlg">${K.map(([k, n, c]) => `<button data-s="${k}"><i style="background:${c}"></i>${n}<b>${t[k]}</b></button>`).join("")}</div><p class="zacht" style="margin-top:6px">${t.gelijk} nummers staan op dezelfde plek als vorig jaar.</p></section>
-      <section class="k s7"><div class="kh"><h2>Uit welke tijd</h2><span class="zacht">tik voor de nummers</span></div>${Object.keys(d).sort().map(k => `<button class="balk ${+k === dx ? "dit" : ""}" data-d="${k}"><span>${decNaam(+k)}</span><i style="width:${100 * d[k] / mx}%"></i><span>${d[k]}</span></button>`).join("")}</section>
-      <section class="k s3"><div class="kh"><h2>Grootste stijgers</h2></div><div class="rijen">${top5(1)}</div></section><section class="k s3"><div class="kh"><h2>Grootste dalers</h2></div><div class="rijen">${top5(-1)}</div></section>
-      <section class="k s3 breed-ipad"><div class="kh"><h2>Vaakst in de lijst</h2></div>${art.map(z => `<button class="balk art" data-artiest="${esc(z[0])}"><span class="af">${esc(z[0])}</span><i style="width:${100 * z[1] / art[0][1]}%"></i><span>${z[1]}</span></button>`).join("")}</section>`;
+    const top5 = s => l.filter(y => sprong(y.stand)).sort((p, q) => s * (sprong(q.stand) - sprong(p.stand))).slice(0, 5).map(y => this._rij(y)).join("");
+    const top10 = l.slice(0, 10).map(y => `<button class="t10" data-nr="${y.nr}"><b>${y.nr}</b><span class="af"><strong>${esc(y.titel)}</strong> <span class="zacht">${esc(y.artiest)}</span></span>${delta(y.stand)}</button>`).join("");
+    return `<div class="breed kpis">${kpi}</div>
+      <section class="k s7 tijd"><div class="kh"><h2>Uit welke tijd</h2><span class="zacht tipk" data-rust="${tip}">${tip}</span></div><div class="kol">${kol}</div><div class="dec">${dec}</div></section>
+      <section class="k s5 bew"><div class="kh"><h2>Hoe ver ze verschoven</h2><span class="zacht tipk" data-rust="plekken sinds vorig jaar">plekken sinds vorig jaar</span></div><div class="hist">${hist}</div><div class="dlg">${K.map(([k, n, c]) => `<button data-s="${k}"><i style="background:${c}"></i>${n}<b>${t[k]}</b></button>`).join("")}</div></section>
+      <section class="k q tien"><div class="kh"><h2>De top 10 van ${jaar}</h2></div>${top10}</section>
+      <section class="k q"><div class="kh"><h2>Grootste stijgers</h2></div><div class="rijen">${top5(1)}</div></section><section class="k q"><div class="kh"><h2>Grootste dalers</h2></div><div class="rijen">${top5(-1)}</div></section>
+      <section class="k q"><div class="kh"><h2>Vaakst in de lijst</h2></div>${art.map(z => `<button class="balk art" data-artiest="${esc(z[0])}"><span class="af">${esc(z[0])}</span><i style="width:${100 * z[1] / art[0][1]}%"></i><span>${z[1]}</span></button>`).join("")}</section>`;
   }
 
   /* ---- Paneel ---- */

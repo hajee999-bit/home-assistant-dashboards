@@ -5,8 +5,8 @@ Luister je naar de Top 2000 op NPO Radio 2, dan laat dit dashboard zien welk num
 ![Het nummer van nu op een breed scherm](images/breed-nu.jpg)
 
 - **Nu:** het nummer op de radio, de plaats, het verschil met vorig jaar, het verloop sinds 1999, het verhaal achter het nummer, weetjes over de artiest, en het volgende nummer. Alles past op één scherm; op de telefoon veeg je door de kaarten onderaan.
-- **Lijst:** alle 2000 nummers, met zoeken en filters voor stijgers, dalers, nieuw, terug en decennium.
-- **Cijfers:** de grootste stijgers en dalers, de verdeling over de decennia en de artiesten met de meeste nummers.
+- **Lijst:** alle 2000 nummers, met zoeken en filters voor stijgers, dalers, nieuw, terug en decennium. Een tik op **Lijst** springt naar het nummer dat nu speelt.
+- **Cijfers:** kerncijfers van de lijst, uit welk jaar de nummers komen, hoe ver ze verschoven, de top 10, de grootste stijgers en dalers en de artiesten met de meeste nummers.
 
 Tik op een nummer of artiest voor alle details. De indeling past zich aan telefoon, tablet en computer aan.
 
