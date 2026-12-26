@@ -101,7 +101,7 @@ Gooi daarna `top2000.json` en `top2000_extra.json` uit `config/top2000` weg, and
 ## Extra's
 
 - **Tegel op een ander dashboard:** [`extra/tegel.yaml`](extra/tegel.yaml) is alleen te zien als de Top 2000 speelt en opent bij een tik dit dashboard. Voeg een kaart toe, kies onderaan **Handmatig** en plak de inhoud.
-- **De plaats op het display van je versterker:** [`extra/top2000_radio.py`](extra/top2000_radio.py) geeft NPO Radio 2 door en zet de plaats voor de titel en de artiest erachter, bijvoorbeeld `#834 +203 Haven zonder Jou - De Blauwe Vuurtorens`. Dit werkt met Music Assistant op hetzelfde apparaat als Home Assistant. De uitleg staat bovenin [`extra/display.yaml`](extra/display.yaml).
+- **De plaats op het display van je versterker:** [`extra/top2000_radio.py`](extra/top2000_radio.py) geeft NPO Radio 2 door en zet de plaats voor de titel en de artiest erachter, bijvoorbeeld `#834 +203 Haven zonder Jou - De Blauwe Vuurtorens`. Loopt de titel voor of achter op het geluid, pas dan `UITSTEL` (in seconden) bovenin het bestand aan. Dit werkt met Music Assistant op hetzelfde apparaat als Home Assistant. De uitleg staat bovenin [`extra/display.yaml`](extra/display.yaml).
 
 ## Aanpassen
 

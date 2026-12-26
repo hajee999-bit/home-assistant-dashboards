@@ -13,6 +13,7 @@ import top2000 as T
 BRON = "https://icecast.omroep.nl/radio2-bb-mp3"
 POORT = 8127
 STAP = 16000
+UITSTEL = 5  # seconden: het geluid loopt achter op de titel (buffers van Music Assistant, AirPlay en versterker)
 luisteraars = 0
 slot = threading.Lock()
 VERSIE = str(os.path.getmtime(__file__))
@@ -67,6 +68,8 @@ class Luik(BaseHTTPRequestHandler):
     def stroom(self, icy):
         r = bron(); self.kop(icy); self.connection.settimeout(60)
         titel, gestuurd, buf = "", "", b""
+        gelezen, verstuurd, wacht = 0, 0, []  # bytes van de zender, bytes doorgegeven, titels die nog wachten
+        tempo = int(r.headers.get("icy-br", "192").split(",")[0]) * 125
         fouten = 0
         while True:
             try:
@@ -75,9 +78,11 @@ class Luik(BaseHTTPRequestHandler):
                     d = r.read(min(4000, mi - len(blok)))
                     if not d:
                         raise OSError("bron stopt")
-                    blok += d; buf += d
+                    blok += d; buf += d; gelezen += len(d)
                     while len(buf) >= STAP:
-                        self.wfile.write(buf[:STAP]); buf = buf[STAP:]
+                        self.wfile.write(buf[:STAP]); buf = buf[STAP:]; verstuurd += STAP
+                        while wacht and verstuurd >= wacht[0][0]:
+                            titel = wacht.pop(0)[1]; print(time.strftime("%H:%M:%S"), titel, flush=True)
                         if icy:
                             if titel != gestuurd:
                                 m = ("StreamTitle='%s';" % titel).encode("utf-8")[:4000]
@@ -89,7 +94,9 @@ class Luik(BaseHTTPRequestHandler):
                 if n:
                     m = re.search(r"StreamTitle='(.*?)';", r.read(n).rstrip(b"\0").decode("utf-8", "replace"))
                     if m:
-                        titel = met_plaats(m.group(1)); print(time.strftime("%H:%M:%S"), titel, flush=True)
+                        nieuw = met_plaats(m.group(1))
+                        # de eerste titel direct, elke volgende pas UITSTEL seconden verder in de stroom
+                        wacht.append((gelezen + (UITSTEL * tempo if titel or wacht else 0), nieuw))
                 fouten = 0
             except (IndexError, TypeError, urllib.error.URLError, socket.timeout, OSError) as e:
                 if isinstance(e, (BrokenPipeError, ConnectionResetError)) and self.weg():
